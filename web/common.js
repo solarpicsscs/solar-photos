@@ -138,6 +138,7 @@
     return {
       put: (o) => tx('readwrite', s => s ? s.put(o) : (mem.set(o.id, o), null)),
       del: (id) => tx('readwrite', s => s ? s.delete(id) : (mem.delete(id), null)),
+      get: (id) => tx('readonly', s => s ? s.get(id) : null).then(r => r === undefined || r === null ? (mem.get(id) || null) : r),
       all: async () => { const r = await tx('readonly', s => s ? s.getAll() : null); return r || Array.from(mem.values()); },
       persistent: async () => { await open(); return !useMem; }
     };
