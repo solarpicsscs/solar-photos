@@ -570,12 +570,13 @@ async function renderCl(){
   let h='';
   if(d.error) h+='<div class="banner bad">'+esc(d.error)+'</div>';
   if(!d.appUrlSet) h+='<div class="banner">Set the “Cleaner app address” in Settings before creating links.</div>';
-  h+='<p class="mute" style="margin:4px">Each cleaner gets a private link. They open it once and tap “Add to Home screen”. Turning a link off blocks that cleaner immediately.</p>';
+  h+='<p class="mute" style="margin:4px">Each cleaner gets a private link. On first open they create a 4-digit PIN, so the link alone can’t open the app on another phone. Turning a link off blocks that cleaner immediately.</p>';
   h+='<div class="card">'+(d.list.length?d.list.map((c,i)=>'<div class="cl"><div class="tt"><b>'+esc(c.name)+'</b><small>'+
       (c.hasLink?(c.active?'<span style="color:var(--ok)">● Link active</span>':'<span style="color:var(--bad)">● Link off</span>'):'No link yet')+
       (c.lastSeen?' · last used '+esc(c.lastSeen.slice(0,16)):'')+(c.inSolarOps?'':' · not in SolarOps')+
       ' · '+(c.homeSet?'<span style="color:var(--ok)">🏠 home set</span>':'<span style="color:var(--warn)">🏠 home not set</span>')+
-      ' · '+(c.vehicle?'🛵 has vehicle':'<span style="color:var(--warn)">no vehicle</span>')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
+      ' · '+(c.vehicle?'🛵 has vehicle':'<span style="color:var(--warn)">no vehicle</span>')+
+      (c.hasLink?' · '+(c.pinLocked?'<span style="color:var(--bad)">🔒 PIN locked (wrong tries)</span>':c.pinSet?'🔒 PIN set · '+c.devices+' phone'+(c.devices===1?'':'s'):'<span style="color:var(--warn)">PIN not set yet</span>'):'')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
   el.innerHTML=h;
   d.list.forEach((c,i)=>{
     const bt=el.querySelector('[data-i="'+i+'"]');
@@ -586,6 +587,7 @@ async function renderCl(){
     if(c.active){
       add('b-wa',IC.wa+'Send',()=>linkFlow(c,false));
       add('b-ghost',IC.copy,async()=>{ toast(await copyText(c.link)?'Link copied':'Copy failed',{type:'ok'}); });
+      if(c.pinSet||c.pinLocked) add(c.pinLocked?'b-sun':'b-ghost','🔑 Reset PIN',async()=>{ if(!await confirmBox('Reset '+c.name+'’s PIN?','They will be logged out on all phones and must create a new PIN next time they open the app.','Reset PIN',true)) return; try{ await call('ad_resetPin',{name:c.name}); toast('PIN reset – ask '+c.name+' to open the app and create a new PIN',{type:'ok',ms:5000}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
       add('b-ghost','New link',async()=>{ if(await confirmBox('Make a new link for '+c.name+'?','The old link stops working immediately (use this if a phone is lost or the link was shared).','Make new link',true)) linkFlow(c,true); });
       add('b-red','Turn off',async()=>{ if(!await confirmBox('Turn off '+c.name+'’s access?','',  'Turn off',true)) return; try{ await call('ad_cleanerActive',{name:c.name,active:false}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
     } else {
@@ -609,7 +611,7 @@ function homeFlow(c){
 async function linkFlow(c, regenerate){
   try{
     const r=await call('ad_cleanerLink',{name:c.name,regenerate:!!regenerate,phone:c.phone||''});
-    const msg='Hi '+c.name+', this is your work app for '+(CFG&&CFG.businessName||'')+'.\nOpen it, then tap ⋮ / Share → “Add to Home screen”.\nUse it to see your sites and upload before/after photos.\n\n'+r.link+'\n\nDo not share this link with anyone.';
+    const msg='Hi '+c.name+', this is your work app for '+(CFG&&CFG.businessName||'')+'.\nOpen it and create your own 4-digit PIN (keep it secret), then tap ⋮ / Share → “Add to Home screen”.\nUse it to see your sites and upload before/after photos.\n\n'+r.link+'\n\nDo not share this link with anyone.';
     const ph=waPhone(c.phone);
     const m=modal('<h3>Link for '+esc(c.name)+'</h3><p><code>'+esc(r.link)+'</code></p><div class="row"><button class="btn b-ghost" data-a="c">'+IC.copy+'Copy message</button>'+
       '<a class="btn b-wa" target="_blank" rel="noopener" href="https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(msg)+'">'+IC.wa+(ph?'Send on WhatsApp':'Choose chat')+'</a></div>');

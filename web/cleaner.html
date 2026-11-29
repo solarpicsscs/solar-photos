@@ -152,12 +152,28 @@ textarea.inp{min-height:84px;resize:vertical}
 .sh-Evening{background:var(--infoSoft);color:var(--info)}
 .sh-Full{background:var(--line);color:var(--muted)}
 .team{color:var(--ink);font-size:14px;margin-top:3px;font-weight:600}
+.pinwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);text-align:center;background:var(--brand);color:#fff}
+.pinwrap h2{margin:6px 0 2px;font-size:22px}
+.pinlogo{font-size:40px}
+.pintitle{margin:6px 0 18px;font-size:17px;opacity:.9}
+.dots{display:flex;gap:16px;justify-content:center;margin-bottom:10px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.dots i.on{background:var(--sun);border-color:var(--sun)}
+.dots.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pinmsg{min-height:22px;font-size:14px;opacity:.85;margin:4px 0 14px;max-width:320px}
+.pinmsg.bad{color:#FFB4B4;opacity:1;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+.keys button{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:28px;font-weight:700}
+.keys button:active{background:var(--sun);color:#1b1300}
+.pinlang{margin-top:22px;color:#fff;opacity:.8;font-size:14px;font-weight:600;padding:10px}
 .lockmsg{padding:14px;border-radius:14px;background:var(--okSoft);color:var(--ok);font-weight:700;margin:10px 0}
 .mute{color:var(--muted)}
 </style>
 </head>
 <body>
 
+<div id="pin" class="hidden"></div>
 <div id="boot" class="center"><div><span class="spin dark big"></span><p class="mute" id="bootMsg">Loading…</p></div></div>
 
 <div id="app" class="hidden">
@@ -212,7 +228,7 @@ const T = {
   map:'Map',call:'Call',others:'+{n} more cleaner',sites:'{n} sites',site1:'1 site',badLink:'This link is not valid. Please ask admin for your link.',
   language:'Language',retry:'Retry',maxPhotos:'Maximum {n} photos',preparing:'Preparing…',waiting:'Waiting',failed:'Failed',addedByYou:'Added by you',
   waitUpload:'Uploading photos… {n} left',notReadable:'This photo could not be read. Try the camera.',unsaved:'You have unsaved changes. Leave?',
-  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.',withN:'With {n}',morning:'Morning',evening:'Evening',fullDay:'Full day',route:'Route',home:'Home',openMaps:'Open route in Google Maps',routeLoading:'Loading route…',homeMissing:'Your home location is not set yet – ask admin. Route shown between sites only.',locMissing:'Location not available for: {n}',skippedSites:'Not counted (could not clean): {n}',locOff:'Location is off for this app. Please allow location (tap the lock icon / phone settings) so the office can see you are at the site.',locUnavail:'Cannot get your location right now. Turn on GPS / Location on your phone.',deleteEntry:'Delete this entry',deleteEntryQ:'Delete all your photos and details for this site?',entryDeleted:'Entry deleted',undo:'Undo',restored:'Restored ✓',pickUp:'Pick up {n}',dropOff:'Drop {n}',willPick:'{n} will pick you up from home',youDrive:'You drive · pick up {n}',noVehicle:'no vehicle for this trip – contact admin',offRoute:'{n} is not on the driver’s route – contact admin',riderNoHome:'Your home location is not set – ask admin so you can be picked up.'},
+  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.',withN:'With {n}',morning:'Morning',evening:'Evening',fullDay:'Full day',route:'Route',home:'Home',openMaps:'Open route in Google Maps',routeLoading:'Loading route…',homeMissing:'Your home location is not set yet – ask admin. Route shown between sites only.',locMissing:'Location not available for: {n}',skippedSites:'Not counted (could not clean): {n}',locOff:'Location is off for this app. Please allow location (tap the lock icon / phone settings) so the office can see you are at the site.',locUnavail:'Cannot get your location right now. Turn on GPS / Location on your phone.',deleteEntry:'Delete this entry',deleteEntryQ:'Delete all your photos and details for this site?',entryDeleted:'Entry deleted',undo:'Undo',restored:'Restored ✓',pinCreate:'Create a 4-digit PIN',pinConfirm:'Enter the same PIN again',pinEnter:'Enter your PIN',pinHelp:'You will need it only when opening the app on a new phone or after logging out.',pinForgot:'Forgot PIN? Ask admin to reset it.',pinWrong:'Wrong PIN. {n} tries left.',pinLocked:'Too many wrong PINs. Ask admin to reset your PIN, then tap Retry.',pinMismatch:'PINs did not match. Create it again.',pinEasy:'This PIN is too easy. Choose another.',pinAlreadySet:'PIN is already set. Enter your PIN.',logout:'Log out',logoutQ:'Log out from this phone? You will need your PIN to open the app again.',pickUp:'Pick up {n}',dropOff:'Drop {n}',willPick:'{n} will pick you up from home',youDrive:'You drive · pick up {n}',noVehicle:'no vehicle for this trip – contact admin',offRoute:'{n} is not on the driver’s route – contact admin',riderNoHome:'Your home location is not set – ask admin so you can be picked up.'},
  hi:{hello:'नमस्ते',today:'आज',yesterday:'बीता कल',tomorrow:'आने वाला कल',noSites:'इस दिन कोई साइट नहीं',siteNotInList:'साइट लिस्ट में नहीं है',
   before:'पहले की फोटो (Before)',after:'बाद की फोटो (After)',camera:'कैमरा',gallery:'गैलरी',panels:'आपने कितने पैनल साफ किए',usual:'आमतौर पर',
   moneyQ:'क्या क्लाइंट से पैसे मिले?',yes:'हाँ',no:'नहीं',amount:'मिली रकम (₹)',cash:'कैश',upi:'UPI',cheque:'चेक',other:'अन्य',
@@ -226,7 +242,7 @@ const T = {
   map:'मैप',call:'कॉल',others:'+{n} और क्लीनर',sites:'{n} साइट',site1:'1 साइट',badLink:'यह लिंक सही नहीं है। एडमिन से अपना लिंक माँगें।',
   language:'भाषा',retry:'फिर से कोशिश',maxPhotos:'ज़्यादा से ज़्यादा {n} फोटो',preparing:'तैयार हो रहा है…',waiting:'इंतज़ार',failed:'फेल',addedByYou:'आपने जोड़ा',
   waitUpload:'फोटो अपलोड हो रही हैं… {n} बाकी',notReadable:'यह फोटो पढ़ी नहीं जा सकी। कैमरा से लें।',unsaved:'बदलाव सेव नहीं हुए। बाहर जाएँ?',
-  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।',withN:'साथ में: {n}',morning:'सुबह',evening:'शाम',fullDay:'पूरा दिन',route:'रास्ता',home:'घर',openMaps:'Google Maps में रास्ता खोलें',routeLoading:'रास्ता लोड हो रहा है…',homeMissing:'आपके घर की लोकेशन अभी सेट नहीं है – एडमिन से कहें। अभी सिर्फ साइटों के बीच का रास्ता दिख रहा है।',locMissing:'इनकी लोकेशन नहीं मिली: {n}',skippedSites:'गिनती में नहीं (सफाई नहीं हुई): {n}',locOff:'इस ऐप के लिए लोकेशन बंद है। लोकेशन की अनुमति दें (ताले वाले आइकन / फोन सेटिंग में) ताकि ऑफिस देख सके कि आप साइट पर हैं।',locUnavail:'अभी आपकी लोकेशन नहीं मिल रही। फोन में GPS / लोकेशन चालू करें।',deleteEntry:'यह एंट्री हटाएँ',deleteEntryQ:'इस साइट की आपकी सारी फोटो और जानकारी हटाएँ?',entryDeleted:'एंट्री हटा दी गई',undo:'वापस लाएँ',restored:'वापस आ गई ✓',pickUp:'{n} को लें',dropOff:'{n} को छोड़ें',willPick:'{n} आपको घर से लेने आएँगे',youDrive:'आप गाड़ी चलाएँगे · {n} को साथ लें',noVehicle:'इस ट्रिप के लिए गाड़ी नहीं है – एडमिन से बात करें',offRoute:'{n} ड्राइवर के रास्ते में नहीं है – एडमिन से बात करें',riderNoHome:'आपके घर की लोकेशन सेट नहीं है – एडमिन से कहें ताकि आपको घर से लिया जा सके।'},
+  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।',withN:'साथ में: {n}',morning:'सुबह',evening:'शाम',fullDay:'पूरा दिन',route:'रास्ता',home:'घर',openMaps:'Google Maps में रास्ता खोलें',routeLoading:'रास्ता लोड हो रहा है…',homeMissing:'आपके घर की लोकेशन अभी सेट नहीं है – एडमिन से कहें। अभी सिर्फ साइटों के बीच का रास्ता दिख रहा है।',locMissing:'इनकी लोकेशन नहीं मिली: {n}',skippedSites:'गिनती में नहीं (सफाई नहीं हुई): {n}',locOff:'इस ऐप के लिए लोकेशन बंद है। लोकेशन की अनुमति दें (ताले वाले आइकन / फोन सेटिंग में) ताकि ऑफिस देख सके कि आप साइट पर हैं।',locUnavail:'अभी आपकी लोकेशन नहीं मिल रही। फोन में GPS / लोकेशन चालू करें।',deleteEntry:'यह एंट्री हटाएँ',deleteEntryQ:'इस साइट की आपकी सारी फोटो और जानकारी हटाएँ?',entryDeleted:'एंट्री हटा दी गई',undo:'वापस लाएँ',restored:'वापस आ गई ✓',pinCreate:'4 अंकों का PIN बनाएँ',pinConfirm:'वही PIN फिर से डालें',pinEnter:'अपना PIN डालें',pinHelp:'नए फोन पर या लॉग आउट के बाद ही इसकी ज़रूरत होगी।',pinForgot:'PIN भूल गए? एडमिन से रीसेट करवाएँ।',pinWrong:'गलत PIN। {n} कोशिश बाकी।',pinLocked:'बहुत बार गलत PIN। एडमिन से PIN रीसेट करवाएँ, फिर "फिर से कोशिश" दबाएँ।',pinMismatch:'PIN मेल नहीं खाया। फिर से बनाएँ।',pinEasy:'यह PIN बहुत आसान है। दूसरा चुनें।',pinAlreadySet:'PIN पहले से सेट है। अपना PIN डालें।',logout:'लॉग आउट',logoutQ:'इस फोन से लॉग आउट करें? ऐप फिर से खोलने के लिए PIN लगेगा।',pickUp:'{n} को लें',dropOff:'{n} को छोड़ें',willPick:'{n} आपको घर से लेने आएँगे',youDrive:'आप गाड़ी चलाएँगे · {n} को साथ लें',noVehicle:'इस ट्रिप के लिए गाड़ी नहीं है – एडमिन से बात करें',offRoute:'{n} ड्राइवर के रास्ते में नहीं है – एडमिन से बात करें',riderNoHome:'आपके घर की लोकेशन सेट नहीं है – एडमिन से कहें ताकि आपको घर से लिया जा सके।'},
  gu:{hello:'નમસ્તે',today:'આજે',yesterday:'ગઈકાલે',tomorrow:'આવતીકાલે',noSites:'આ દિવસે કોઈ સાઇટ નથી',siteNotInList:'સાઇટ લિસ્ટમાં નથી',
   before:'પહેલાંના ફોટા (Before)',after:'પછીના ફોટા (After)',camera:'કેમેરા',gallery:'ગેલેરી',panels:'તમે કેટલી પેનલ સાફ કરી',usual:'સામાન્ય રીતે',
   moneyQ:'ક્લાયન્ટ પાસેથી પૈસા મળ્યા?',yes:'હા',no:'ના',amount:'મળેલી રકમ (₹)',cash:'રોકડા',upi:'UPI',cheque:'ચેક',other:'બીજું',
@@ -240,7 +256,7 @@ const T = {
   map:'નકશો',call:'કૉલ',others:'+{n} બીજા ક્લીનર',sites:'{n} સાઇટ',site1:'1 સાઇટ',badLink:'આ લિંક સાચી નથી. એડમિન પાસેથી તમારી લિંક માંગો.',
   language:'ભાષા',retry:'ફરી પ્રયાસ',maxPhotos:'વધુમાં વધુ {n} ફોટા',preparing:'તૈયાર થાય છે…',waiting:'રાહ',failed:'નિષ્ફળ',addedByYou:'તમે ઉમેર્યું',
   waitUpload:'ફોટા અપલોડ થાય છે… {n} બાકી',notReadable:'આ ફોટો વાંચી શકાયો નથી. કેમેરાથી લો.',unsaved:'ફેરફાર સેવ નથી થયા. બહાર જવું?',
-  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.',withN:'સાથે: {n}',morning:'સવાર',evening:'સાંજ',fullDay:'આખો દિવસ',route:'રસ્તો',home:'ઘર',openMaps:'Google Maps માં રસ્તો ખોલો',routeLoading:'રસ્તો લોડ થાય છે…',homeMissing:'તમારા ઘરનું લોકેશન હજી સેટ નથી – એડમિનને કહો. હમણાં ફક્ત સાઇટ વચ્ચેનો રસ્તો દેખાય છે.',locMissing:'આનું લોકેશન મળ્યું નથી: {n}',skippedSites:'ગણતરીમાં નથી (સફાઈ ન થઈ): {n}',locOff:'આ એપ માટે લોકેશન બંધ છે. લોકેશનની મંજૂરી આપો (તાળાના આઇકન / ફોન સેટિંગમાં) જેથી ઓફિસ જોઈ શકે કે તમે સાઇટ પર છો.',locUnavail:'હમણાં તમારું લોકેશન મળતું નથી. ફોનમાં GPS / લોકેશન ચાલુ કરો.',deleteEntry:'આ એન્ટ્રી કાઢી નાખો',deleteEntryQ:'આ સાઇટના તમારા બધા ફોટા અને માહિતી કાઢી નાખવી?',entryDeleted:'એન્ટ્રી કાઢી નાખી',undo:'પાછું લાવો',restored:'પાછું આવી ગયું ✓',pickUp:'{n} ને લો',dropOff:'{n} ને મૂકો',willPick:'{n} તમને ઘરેથી લેવા આવશે',youDrive:'તમે ગાડી ચલાવશો · {n} ને સાથે લો',noVehicle:'આ ટ્રિપ માટે વાહન નથી – એડમિનને કહો',offRoute:'{n} ડ્રાઇવરના રસ્તામાં નથી – એડમિનને કહો',riderNoHome:'તમારા ઘરનું લોકેશન સેટ નથી – એડમિનને કહો જેથી તમને ઘરેથી લઈ શકાય.'}
+  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.',withN:'સાથે: {n}',morning:'સવાર',evening:'સાંજ',fullDay:'આખો દિવસ',route:'રસ્તો',home:'ઘર',openMaps:'Google Maps માં રસ્તો ખોલો',routeLoading:'રસ્તો લોડ થાય છે…',homeMissing:'તમારા ઘરનું લોકેશન હજી સેટ નથી – એડમિનને કહો. હમણાં ફક્ત સાઇટ વચ્ચેનો રસ્તો દેખાય છે.',locMissing:'આનું લોકેશન મળ્યું નથી: {n}',skippedSites:'ગણતરીમાં નથી (સફાઈ ન થઈ): {n}',locOff:'આ એપ માટે લોકેશન બંધ છે. લોકેશનની મંજૂરી આપો (તાળાના આઇકન / ફોન સેટિંગમાં) જેથી ઓફિસ જોઈ શકે કે તમે સાઇટ પર છો.',locUnavail:'હમણાં તમારું લોકેશન મળતું નથી. ફોનમાં GPS / લોકેશન ચાલુ કરો.',deleteEntry:'આ એન્ટ્રી કાઢી નાખો',deleteEntryQ:'આ સાઇટના તમારા બધા ફોટા અને માહિતી કાઢી નાખવી?',entryDeleted:'એન્ટ્રી કાઢી નાખી',undo:'પાછું લાવો',restored:'પાછું આવી ગયું ✓',pinCreate:'4 અંકનો PIN બનાવો',pinConfirm:'એ જ PIN ફરી નાખો',pinEnter:'તમારો PIN નાખો',pinHelp:'નવા ફોન પર અથવા લોગ આઉટ પછી જ તેની જરૂર પડશે.',pinForgot:'PIN ભૂલી ગયા? એડમિન પાસે રીસેટ કરાવો.',pinWrong:'ખોટો PIN. {n} પ્રયાસ બાકી.',pinLocked:'ઘણી વાર ખોટો PIN. એડમિન પાસે PIN રીસેટ કરાવો, પછી "ફરી પ્રયાસ" દબાવો.',pinMismatch:'PIN મેળ ન ખાધો. ફરી બનાવો.',pinEasy:'આ PIN બહુ સરળ છે. બીજો પસંદ કરો.',pinAlreadySet:'PIN પહેલેથી સેટ છે. તમારો PIN નાખો.',logout:'લોગ આઉટ',logoutQ:'આ ફોન પરથી લોગ આઉટ કરવું? ફરી ખોલવા PIN જોઈશે.',pickUp:'{n} ને લો',dropOff:'{n} ને મૂકો',willPick:'{n} તમને ઘરેથી લેવા આવશે',youDrive:'તમે ગાડી ચલાવશો · {n} ને સાથે લો',noVehicle:'આ ટ્રિપ માટે વાહન નથી – એડમિનને કહો',offRoute:'{n} ડ્રાઇવરના રસ્તામાં નથી – એડમિનને કહો',riderNoHome:'તમારા ઘરનું લોકેશન સેટ નથી – એડમિનને કહો જેથી તમને ઘરેથી લઈ શકાય.'}
 };
 const LOCALE = {en:'en-IN',hi:'hi-IN',gu:'gu-IN'};
 let LANG = localStorage.getItem('sc_lang') || (/^gu/.test(navigator.language)?'gu':/^hi/.test(navigator.language)?'hi':'en');
@@ -252,8 +268,10 @@ const qs = new URLSearchParams(location.search);
 let CODE = (qs.get('c')||'').trim().toUpperCase();
 if (CODE) { try{localStorage.setItem('sc_code',CODE);}catch(e){} }
 else { CODE = localStorage.getItem('sc_code')||''; if (CODE) { try{ history.replaceState(null,'',location.pathname+'?c='+CODE); }catch(e){} } }
-const AUTH = {code: CODE};
-const call = (a,p,o)=>api(a,p,AUTH,o);
+const TOKEN_KEY='sc_token_'+CODE;
+const AUTH = {code: CODE, token: (function(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } })()};
+function setToken(tk){ AUTH.token=tk||''; try{ tk?localStorage.setItem(TOKEN_KEY,tk):localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+const call = async (a,p,o)=>{ try{ return await api(a,p,AUTH,o); }catch(e){ if(e.code==='NOSESSION') lockApp(); throw e; } };
 
 /* ---------------- state ---------------- */
 let ME=null, SCHED=null, SEL=null, CUR=null; // CUR = open visit state
@@ -302,15 +320,21 @@ function promptBox(title, hint){
 }
 
 /* ---------------- boot ---------------- */
+let STARTED=false;
 async function boot(){
   applyStatic();
   if(!CODE){ return fatal(t('badLink')); }
+  if(!AUTH.token){ return showPin(); }
   try{
-    ME = await call('cl_me',{});
+    ME = await api('cl_me',{},AUTH);
   }catch(e){
+    if(e.code==='NOSESSION'){ setToken(''); return showPin(); }
     if(e.code==='BADCODE'){ try{localStorage.removeItem('sc_code');}catch(x){} return fatal(e.message); }
     return fatal(e.message, true);
   }
+  if(STARTED){ $('pin').classList.add('hidden'); $('app').classList.remove('hidden'); processQueue(); return; }
+  STARTED=true;
+  $('pin').classList.add('hidden');
   $('bizName').textContent = ME.business || (window.APP_CONFIG.BUSINESS||'');
   $('helloName').textContent = t('hello')+', '+ME.name;
   $('boot').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -319,6 +343,72 @@ async function boot(){
   processQueue();
   setInterval(()=>processQueue(), 30000);
 }
+/* ---------------- PIN lock ---------------- */
+let PIN={mode:'login',step:1,first:'',val:'',busy:false};
+function lockApp(){ setToken(''); if(!$('pin').classList.contains('hidden')) return; if(CUR) closeVisit(); showPin(); }
+async function showPin(){
+  $('boot').classList.add('hidden'); $('app').classList.add('hidden'); $('visit').classList.add('hidden');
+  const box=$('pin'); box.classList.remove('hidden');
+  box.innerHTML='<div class="center"><span class="spin dark big"></span></div>';
+  let st;
+  try{ st=await api('cl_auth',{mode:'status'},{code:CODE}); }
+  catch(e){
+    if(e.code==='BADCODE'){ box.classList.add('hidden'); $('boot').classList.remove('hidden'); try{localStorage.removeItem('sc_code');}catch(x){} return fatal(e.message); }
+    box.classList.add('hidden'); $('boot').classList.remove('hidden'); return fatal(e.message,true);
+  }
+  PIN={mode:st.pinSet?'login':'set',step:1,first:'',val:'',busy:false,name:st.name,locked:st.locked};
+  drawPin('');
+}
+function drawPin(msg, bad){
+  const box=$('pin');
+  if(PIN.locked){
+    box.innerHTML='<div class="pinwrap"><div class="pinlogo">🔒</div><h2>'+esc(t('hello')+', '+PIN.name)+'</h2><p class="pinmsg bad">'+esc(t('pinLocked'))+'</p><button class="btn btn-sun" id="pinRetry" style="max-width:260px;margin:18px auto 0">'+esc(t('retry'))+'</button></div>';
+    $('pinRetry').onclick=showPin; return;
+  }
+  const title=PIN.mode==='set'?(PIN.step===1?t('pinCreate'):t('pinConfirm')):t('pinEnter');
+  const keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  box.innerHTML='<div class="pinwrap"><div class="pinlogo">🔒</div><h2>'+esc(t('hello')+', '+PIN.name)+'</h2><p class="pintitle">'+esc(title)+'</p>'+
+    '<div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3].map(i=>'<i class="'+(i<PIN.val.length?'on':'')+'"></i>').join('')+'</div>'+
+    '<p class="pinmsg'+(bad?' bad':'')+'">'+esc(msg||(PIN.mode==='set'?t('pinHelp'):t('pinForgot')))+'</p>'+
+    '<div class="keys">'+keys.map(k=>k===''?'<span></span>':'<button data-k="'+k+'" aria-label="'+(k==='⌫'?'delete':k)+'">'+k+'</button>').join('')+'</div>'+
+    '<button class="pinlang" id="pinLang">🌐 '+esc(t('language'))+'</button></div>';
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pinKey(b.dataset.k));
+  $('pinLang').onclick=()=>langModal(()=>drawPin(''));
+}
+document.addEventListener('keydown',e=>{ if($('pin').classList.contains('hidden')||PIN.locked) return; if(/^\d$/.test(e.key)) pinKey(e.key); else if(e.key==='Backspace') pinKey('⌫'); });
+async function pinKey(k){
+  if(PIN.busy) return;
+  if(k==='⌫'){ PIN.val=PIN.val.slice(0,-1); return drawPin(''); }
+  if(PIN.val.length>=4) return;
+  PIN.val+=k; drawPin('');
+  if(PIN.val.length<4) return;
+  if(PIN.mode==='set' && PIN.step===1){ PIN.first=PIN.val; PIN.val=''; PIN.step=2; setTimeout(()=>drawPin(''),150); return; }
+  PIN.busy=true;
+  $('pin').querySelector('.pinmsg').innerHTML='<span class="spin dark" style="width:16px;height:16px;border-width:2px"></span>';
+  try{
+    const r = PIN.mode==='set'
+      ? await api('cl_auth',{mode:'set',pin:PIN.first,pin2:PIN.val},{code:CODE},{retries:1})
+      : await api('cl_auth',{mode:'login',pin:PIN.val},{code:CODE},{retries:1});
+    setToken(r.token); PIN.busy=false;
+    $('pin').innerHTML=''; $('boot').classList.remove('hidden');
+    boot();
+  }catch(e){
+    PIN.busy=false; PIN.val='';
+    let msg=e.message;
+    if(e.code==='BADPIN'){ const m=e.message.match(/(\d+) tries/); msg=t('pinWrong', m?m[1]:''); }
+    else if(e.code==='LOCKEDPIN'){ PIN.locked=true; return drawPin(''); }
+    else if(e.code==='PINSET'){ PIN.mode='login'; PIN.step=1; msg=t('pinAlreadySet'); }
+    else if(e.code==='PIN'){ msg=/match/i.test(e.message)?t('pinMismatch'):/easy/i.test(e.message)?t('pinEasy'):e.message; if(PIN.mode==='set'){ PIN.step=1; PIN.first=''; } }
+    else if(e.code==='NOPIN'){ PIN.mode='set'; PIN.step=1; msg=''; }
+    drawPin(msg,true);
+  }
+}
+async function logout(){
+  if(!await confirmBox(t('logoutQ'), t('logout'), true)) return;
+  try{ await api('cl_auth',{mode:'logout',token:AUTH.token},{code:CODE},{retries:1}); }catch(e){}
+  setToken(''); showPin();
+}
+
 function fatal(msg, canRetry){
   $('boot').innerHTML='<div><div style="color:var(--bad)">'+IC.sun.replace('<svg','<svg width="60" height="60"')+'</div><h3>'+esc(msg)+'</h3>'+(canRetry?'<button class="btn btn-sun" id="rt" style="max-width:240px;margin:16px auto 0">'+esc(t('retry'))+'</button>':'')+'</div>';
   if(canRetry) $('rt').onclick=()=>location.reload();
@@ -682,6 +772,7 @@ async function processQueue(){
         markUploaded(q);
         fails=0;
       }catch(e){
+        if(e.code==='NOSESSION'){ live.set(q.id,{state:'waiting'}); lockApp(); break; } // keep photo, ask PIN
         if(e.server && RETRYABLE.indexOf(e.code)<0){
           q.hardError=e.message; await store.put(q);
           live.set(q.id,{state:'error',err:e.message}); toast(e.message,{type:'bad',ms:5000});
@@ -773,10 +864,13 @@ $('btnUnplanned').onclick=async()=>{
 
 /* ---------------- header buttons ---------------- */
 $('btnRefresh').onclick=()=>{ ROUTES.clear(); loadSchedule(true); };
-$('btnLang').onclick=()=>{
-  const m=modal('<h3>'+esc(t('language'))+'</h3><div class="langs">'+[['en','English'],['gu','ગુજરાતી'],['hi','हिंदी']].map(([k,l])=>'<button data-l="'+k+'" class="'+(LANG===k?'on':'')+'">'+l+'</button>').join('')+'</div>');
-  m.el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; try{localStorage.setItem('sc_lang',LANG);}catch(e){} m.close(); applyStatic(); $('helloName').textContent=t('hello')+', '+ME.name; renderDates(); renderList(); if(CUR) renderVisit(); });
-};
+function langModal(after, withLogout){
+  const m=modal('<h3>'+esc(t('language'))+'</h3><div class="langs">'+[['en','English'],['gu','ગુજરાતી'],['hi','हिंदी']].map(([k,l])=>'<button data-l="'+k+'" class="'+(LANG===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+    (withLogout?'<button class="btn btn-ghost" id="btnLogout" style="margin-top:14px;color:var(--bad)">🔒 '+esc(t('logout'))+'</button>':''));
+  m.el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; try{localStorage.setItem('sc_lang',LANG);}catch(e){} m.close(); applyStatic(); after&&after(); });
+  const lo=m.el.querySelector('#btnLogout'); if(lo) lo.onclick=()=>{ m.close(); logout(); };
+}
+$('btnLang').onclick=()=>langModal(()=>{ $('helloName').textContent=t('hello')+', '+ME.name; renderDates(); renderList(); if(CUR) renderVisit(); }, true);
 
 boot();
 })();
