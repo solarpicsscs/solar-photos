@@ -51,6 +51,7 @@ textarea.inp{min-height:90px;resize:vertical}
 .inp:focus{outline:none;border-color:var(--sun)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;padding:0 14px;white-space:nowrap}
 .btn svg{width:19px;height:19px}
+a.btn{text-decoration:none;color:inherit}
 .b-sun{background:var(--sun);color:#1b1300}
 .b-dark{background:var(--brand);color:#fff}
 .b-wa{background:var(--wa);color:#fff}
@@ -90,6 +91,12 @@ textarea.inp{min-height:90px;resize:vertical}
 .ph.sel .ck{background:var(--sun);border-color:var(--sun);color:#1b1300}
 .ph:not(.sel) img{opacity:.45}
 .ph .ck svg{width:15px;height:15px}
+.ph .tm{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:6px}
+.ph .tm.w{background:var(--bad)}
+.chk{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.chk.ok{background:var(--okSoft);color:var(--ok)}.chk.far{background:var(--badSoft);color:var(--bad)}.chk.na{background:var(--line);color:var(--muted)}
+.lb .lbdel{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:auto;width:auto;height:44px;border-radius:22px;padding:0 16px;background:rgba(217,56,56,.9);color:#fff;font-size:14px;font-weight:700}
+.lb .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;color:#fff;font-weight:600;font-size:14px;padding:0 16px}
 .selbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
 .selbar button{padding:6px 10px;border-radius:999px;background:var(--line);font-weight:600}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -128,7 +135,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;align-items:center;justify-content:center}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
 .lb button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px}
-.modal{position:fixed;inset:0;background:rgba(5,10,20,.55);z-index:45;display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.55);z-index:55;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 16px)}
 .sheet .row{display:flex;gap:10px;margin-top:14px}
 .sheet .row .btn{flex:1}
@@ -216,8 +223,32 @@ async function loadThumbs(ids){
     Object.keys(res).forEach(k=>thumbCache.set(k, res[k]?'data:image/jpeg;base64,'+res[k]:''));
   }
 }
-function lightbox(fileId){
-  const m=document.createElement('div'); m.className='lb'; m.innerHTML='<span class="spin w"></span><button aria-label="close">×</button>'; document.body.appendChild(m);
+function photoTime(p){
+  if(p.ct) return new Date(Number(p.ct)).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true});
+  const m=String(p.at||'').match(/ (\d{2}):(\d{2})/); if(!m) return '';
+  const h=+m[1]; return ((h+11)%12+1)+':'+m[2]+' '+(h<12?'am':'pm');
+}
+function photoDay(p){ return p.ct? new Date(Number(p.ct)).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short'}) : ''; }
+function fmtDist(m){ return m>=1000? (Math.round(m/100)/10)+' km' : m+' m'; }
+function photoNote(p){
+  const parts=[p.k, 'taken '+photoTime(p)+(p.old?' on '+photoDay(p):''), p.src==='gal'?'from gallery':'camera'];
+  if(p.dm!==null && p.dm!==undefined) parts.push(fmtDist(p.dm)+' from site');
+  else if(p.ac===null || p.ac===undefined) parts.push('no GPS');
+  return parts.join(' · ');
+}
+function checkBadge(c){
+  if(!c) return '';
+  const oldB=c.old?' <span class="chk far">⚠ '+c.old+' old gallery photo'+(c.old>1?'s':'')+'</span>':'';
+  if(c.status==='ok') return '<span class="chk ok">📍 At site</span>'+oldB;
+  if(c.status==='far') return '<span class="chk far">⚠ '+fmtDist(c.dist)+' from site</span>'+oldB;
+  if(c.status==='nogps') return '<span class="chk na">📍 No GPS</span>'+oldB;
+  if(c.status==='noloc') return '<span class="chk na">📍 Client map link missing</span>'+oldB;
+  return oldB;
+}
+function lightbox(fileId, caption, onDelete){
+  const m=document.createElement('div'); m.className='lb'; m.innerHTML='<span class="spin w"></span><button aria-label="close">×</button>'+(onDelete?'<button class="lbdel">🗑 Delete photo</button>':'')+(caption?'<div class="cap"></div>':''); document.body.appendChild(m);
+  if(caption) m.querySelector('.cap').textContent=caption;
+  if(onDelete) m.querySelector('.lbdel').onclick=async()=>{ if(await confirmBox('Delete this photo?','It moves to the Drive bin of the photos account (recoverable for 30 days).','Delete',true)){ m.remove(); onDelete(); } };
   m.querySelector('button').onclick=()=>m.remove(); m.onclick=e=>{ if(e.target===m) m.remove(); };
   call('ad_files',{ids:[fileId]}).then(r=>{ if(!document.body.contains(m)) return; const b=r[fileId]; if(!b){ m.remove(); return toast('Could not load photo',{type:'bad'}); }
     const img=new Image(); img.src='data:image/jpeg;base64,'+b; m.querySelector('.spin').replaceWith(img); }).catch(e=>{ m.remove(); toast(e.message,{type:'bad'}); });
@@ -267,7 +298,7 @@ const OPEN=new Set(); const SEL=new Map(); const PREP=new Map();
 function renderDay(){
   if(!DATE) DATE=(PING&&PING.today)||ymdLocal();
   const el=$('tab-day');
-  el.innerHTML='<div class="toolbar"><button class="btn b-ghost" id="dPrev">‹</button><input class="inp" type="date" id="dDate" value="'+DATE+'"><button class="btn b-ghost" id="dNext">›</button><button class="btn b-ghost" id="dToday">Today</button></div>'+
+  el.innerHTML='<div class="toolbar"><button class="btn b-ghost" id="dPrev">‹</button><input class="inp" type="date" id="dDate" value="'+DATE+'"><button class="btn b-ghost" id="dNext">›</button><button class="btn b-ghost" id="dToday">Today</button><a class="btn b-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps" title="Cleaners who share their location with you appear in Google Maps">📍 Live map</a></div>'+
     '<div class="stats" id="dStats"></div><div id="dTravel"></div><div class="chips" id="dFilt"></div><div id="dList"></div>';
   $('dPrev').onclick=()=>{ DATE=addDays(DATE,-1); $('dDate').value=DATE; loadDay(); };
   $('dNext').onclick=()=>{ DATE=addDays(DATE,1); $('dDate').value=DATE; loadDay(); };
@@ -347,18 +378,21 @@ async function drawGroup(g, body){
   const photos=allPhotos(g);
   if(!SEL.has(k)) SEL.set(k,new Set(photos.map(p=>p.id)));
   const sel=SEL.get(k);
+  Array.from(sel).forEach(id=>{ if(!photos.some(p=>p.id===id)) sel.delete(id); }); // drop deleted photos
   let h='';
   g.visits.forEach(v=>{
     h+='<div class="vrow"><span><b>'+esc(v.cleaner)+'</b></span>'+
       (v.notCleaned?'<span class="st s-bad">Could not clean</span>':'<span>Panels: <b>'+(v.panels===''?'—':esc(v.panels))+'</b>'+(g.sched&&g.sched.panels?' <span class="mute">(usual '+esc(g.sched.panels)+')</span>':'')+'</span>')+
       '<span>Money: <b>'+(v.amount?fmtMoney(v.amount)+' '+esc(v.payMode):'—')+'</b></span>'+
+      checkBadge(v.check)+
       '<span class="mute">'+esc(v.status==='Draft'?'Not submitted yet':v.status==='Sent'?('Sent '+(v.sentAt||'').slice(11,16)):('Submitted '+(v.updatedAt||'').slice(11,16)))+'</span>'+
       (v.unmatched?'<span class="nt">Typed by cleaner as “'+esc(v.typedName)+'” — assign it in the Unmatched tab.</span>':'')+
-      (v.note?'<span class="nt">Note: '+esc(v.note)+'</span>':'')+'</div>';
+      (v.note?'<span class="nt">Note: '+esc(v.note)+'</span>':'')+
+      '<span class="nt" style="text-align:right"><button class="btn b-red" style="min-height:34px;padding:0 12px;font-size:13px" data-delv="'+esc(v.visitId)+'">🗑 Delete entry</button></span></div>';
   });
   if(photos.length){
     h+='<div class="selbar"><span class="mute" id="sc-'+cssId(k)+'"></span><button data-s="all">All</button><button data-s="Before">Before</button><button data-s="After">After</button><button data-s="none">None</button></div>';
-    h+='<div class="grid">'+photos.map(p=>'<div class="ph'+(sel.has(p.id)?' sel':'')+'" data-p="'+esc(p.id)+'"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span><button class="ck" data-ck="'+esc(p.id)+'">'+IC.ok+'</button></div>').join('')+'</div>';
+    h+='<div class="grid">'+photos.map(p=>'<div class="ph'+(sel.has(p.id)?' sel':'')+'" data-p="'+esc(p.id)+'"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span><span class="tm'+((p.old||(p.dm!==null&&p.dm!==undefined&&p.dm>Math.max(300,(p.ac||0)+100)))?' w':'')+'">'+esc(p.old?photoDay(p)+' '+photoTime(p):photoTime(p))+'</span><button class="ck" data-ck="'+esc(p.id)+'">'+IC.ok+'</button></div>').join('')+'</div>';
     h+='<div class="f"><label>WhatsApp caption</label><textarea class="inp cap">'+esc(captionFor(g))+'</textarea></div>';
     const phone=g.sched&&waPhone(g.sched.phone);
     h+='<div class="actions"><button class="btn b-wa full share">'+IC.wa+'<span class="shareTxt"></span></button>'+
@@ -377,11 +411,12 @@ async function drawGroup(g, body){
   };
   const invalidate=()=>{ PREP.delete(k); upd(); };
   body.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=b.dataset.ck; sel.has(id)?sel.delete(id):sel.add(id); invalidate(); });
-  body.querySelectorAll('.ph img').forEach(img=>img.onclick=()=>{ const p=photos.find(x=>x.id===img.parentNode.dataset.p); if(p) lightbox(p.f); });
+  body.querySelectorAll('.ph img').forEach(img=>img.onclick=()=>{ const p=photos.find(x=>x.id===img.parentNode.dataset.p); if(p) lightbox(p.f, photoNote(p)+' · '+p.cleaner, async()=>{ try{ await call('ad_deletePhoto',{visitId:p.visitId,photoId:p.id}); toast('Photo deleted',{type:'ok'}); loadDay(); }catch(e){ toast(e.message,{type:'bad'}); } }); });
   body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const m=b.dataset.s; sel.clear(); photos.forEach(p=>{ if(m==='all'||p.k===m) sel.add(p.id); }); invalidate(); });
   const cap=body.querySelector('.cap'); if(cap) cap.oninput=()=>{ const pr=PREP.get(k); if(pr) pr.caption=cap.value; };
   const cp=body.querySelector('.copy'); if(cp) cp.onclick=async()=>{ toast(await copyText(cap.value)?'Caption copied':'Copy failed',{type:'ok'}); };
   const sh=body.querySelector('.share'); if(sh) sh.onclick=()=>shareGroup(g, photos, sel, cap, upd, sh);
+  body.querySelectorAll('[data-delv]').forEach(b=>b.onclick=()=>{ const v=g.visits.find(x=>x.visitId===b.dataset.delv); if(v) deleteEntry(v, g.customer); });
   const mk=body.querySelector('.mark'); if(mk) mk.onclick=()=>markGroup(g, gStatus(g).k!=='sent');
   upd();
   // thumbnails
@@ -437,6 +472,14 @@ async function shareGroup(g, photos, sel, cap, upd, btn){
   finally{ btn.disabled=false; upd(); }
 }
 
+async function deleteEntry(v, site, after){
+  if(!await confirmBox('Delete '+v.cleaner+'’s entry for '+site+'?','Its photos, panels, money and note will be removed everywhere (km and money too). Photos go to the Drive bin for 30 days. You can undo right after.','Delete',true)) return;
+  try{
+    await call('ad_deleteEntry',{visitId:v.visitId});
+    toast('Entry deleted',{action:'Undo',ms:8000,onAction:async()=>{ try{ await call('ad_restoreEntry',{visitId:v.visitId}); toast('Restored ✓',{type:'ok'}); after?after():loadDay(); }catch(e){ toast(e.message,{type:'bad'}); } }});
+    after?after():loadDay();
+  }catch(e){ toast(e.message,{type:'bad'}); }
+}
 async function markGroup(g, sent, afterShare){
   const ids=g.visits.filter(v=>!v.unmatched).map(v=>v.visitId);
   if(!ids.length) return toast('Assign the unmatched upload to a client first',{type:'bad'});
@@ -466,10 +509,11 @@ async function renderUn(){
   u.forEach(v=>{
     const c=document.createElement('div'); c.className='card pad';
     c.innerHTML='<b>“'+esc(v.typedName)+'”</b><div class="mute">'+esc(pretty(v.date))+' · by '+esc(v.cleaner)+' · '+v.photos.length+' photos'+(v.panels!==''?' · panels '+esc(v.panels):'')+(v.amount?' · '+fmtMoney(v.amount):'')+'</div>'+(v.note?'<div class="mute">Note: '+esc(v.note)+'</div>':'')+
-      '<div class="grid">'+v.photos.slice(0,6).map(p=>'<div class="ph sel"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span></div>').join('')+'</div>'+
-      '<div class="f"><label>Which client is this?</label><input class="inp" list="custList" placeholder="Start typing client name"></div><button class="btn b-sun wide">Assign</button>';
+      '<div class="grid">'+v.photos.slice(0,6).map(p=>'<div class="ph sel"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span><span class="tm">'+esc(photoTime(p))+'</span></div>').join('')+'</div>'+
+      '<div class="f"><label>Which client is this?</label><input class="inp" list="custList" placeholder="Start typing client name"></div><div class="actions"><button class="btn b-sun">Assign</button><button class="btn b-red" data-delu="1">🗑 Delete</button></div>';
     el.appendChild(c);
     const inp=c.querySelector('input'); const best=CUSTOMERS.find(x=>x.toLowerCase()===v.typedName.toLowerCase()); if(best) inp.value=best;
+    c.querySelector('[data-delu]').onclick=()=>deleteEntry(v, '“'+v.typedName+'”', ()=>{ renderUn(); });
     c.querySelector('button.b-sun').onclick=async(ev)=>{
       const name=inp.value.trim(); if(!name) return inp.focus();
       if(CUSTOMERS.length && !CUSTOMERS.some(x=>x.toLowerCase()===name.toLowerCase())){
