@@ -145,6 +145,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .route .path b{color:var(--ink);font-weight:700}
 .route a.btn{min-height:46px;font-size:15px;text-decoration:none}
 .route .trip+.trip{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.route .ride{font-size:14px;font-weight:700;color:var(--info);margin:2px 0 4px}
 .route .warn{font-size:13px;color:var(--warn);margin-top:8px}
 .shift{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
 .sh-Morning{background:var(--sunSoft);color:var(--warn)}
@@ -211,7 +212,7 @@ const T = {
   map:'Map',call:'Call',others:'+{n} more cleaner',sites:'{n} sites',site1:'1 site',badLink:'This link is not valid. Please ask admin for your link.',
   language:'Language',retry:'Retry',maxPhotos:'Maximum {n} photos',preparing:'Preparing…',waiting:'Waiting',failed:'Failed',addedByYou:'Added by you',
   waitUpload:'Uploading photos… {n} left',notReadable:'This photo could not be read. Try the camera.',unsaved:'You have unsaved changes. Leave?',
-  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.',withN:'With {n}',morning:'Morning',evening:'Evening',fullDay:'Full day',route:'Route',home:'Home',openMaps:'Open route in Google Maps',routeLoading:'Loading route…',homeMissing:'Your home location is not set yet – ask admin. Route shown between sites only.',locMissing:'Location not available for: {n}',skippedSites:'Not counted (could not clean): {n}',locOff:'Location is off for this app. Please allow location (tap the lock icon / phone settings) so the office can see you are at the site.',locUnavail:'Cannot get your location right now. Turn on GPS / Location on your phone.',deleteEntry:'Delete this entry',deleteEntryQ:'Delete all your photos and details for this site?',entryDeleted:'Entry deleted',undo:'Undo',restored:'Restored ✓'},
+  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.',withN:'With {n}',morning:'Morning',evening:'Evening',fullDay:'Full day',route:'Route',home:'Home',openMaps:'Open route in Google Maps',routeLoading:'Loading route…',homeMissing:'Your home location is not set yet – ask admin. Route shown between sites only.',locMissing:'Location not available for: {n}',skippedSites:'Not counted (could not clean): {n}',locOff:'Location is off for this app. Please allow location (tap the lock icon / phone settings) so the office can see you are at the site.',locUnavail:'Cannot get your location right now. Turn on GPS / Location on your phone.',deleteEntry:'Delete this entry',deleteEntryQ:'Delete all your photos and details for this site?',entryDeleted:'Entry deleted',undo:'Undo',restored:'Restored ✓',pickUp:'Pick up {n}',dropOff:'Drop {n}',willPick:'{n} will pick you up from home',youDrive:'You drive · pick up {n}',noVehicle:'no vehicle for this trip – contact admin',offRoute:'{n} is not on the driver’s route – contact admin',riderNoHome:'Your home location is not set – ask admin so you can be picked up.'},
  hi:{hello:'नमस्ते',today:'आज',yesterday:'बीता कल',tomorrow:'आने वाला कल',noSites:'इस दिन कोई साइट नहीं',siteNotInList:'साइट लिस्ट में नहीं है',
   before:'पहले की फोटो (Before)',after:'बाद की फोटो (After)',camera:'कैमरा',gallery:'गैलरी',panels:'आपने कितने पैनल साफ किए',usual:'आमतौर पर',
   moneyQ:'क्या क्लाइंट से पैसे मिले?',yes:'हाँ',no:'नहीं',amount:'मिली रकम (₹)',cash:'कैश',upi:'UPI',cheque:'चेक',other:'अन्य',
@@ -225,7 +226,7 @@ const T = {
   map:'मैप',call:'कॉल',others:'+{n} और क्लीनर',sites:'{n} साइट',site1:'1 साइट',badLink:'यह लिंक सही नहीं है। एडमिन से अपना लिंक माँगें।',
   language:'भाषा',retry:'फिर से कोशिश',maxPhotos:'ज़्यादा से ज़्यादा {n} फोटो',preparing:'तैयार हो रहा है…',waiting:'इंतज़ार',failed:'फेल',addedByYou:'आपने जोड़ा',
   waitUpload:'फोटो अपलोड हो रही हैं… {n} बाकी',notReadable:'यह फोटो पढ़ी नहीं जा सकी। कैमरा से लें।',unsaved:'बदलाव सेव नहीं हुए। बाहर जाएँ?',
-  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।',withN:'साथ में: {n}',morning:'सुबह',evening:'शाम',fullDay:'पूरा दिन',route:'रास्ता',home:'घर',openMaps:'Google Maps में रास्ता खोलें',routeLoading:'रास्ता लोड हो रहा है…',homeMissing:'आपके घर की लोकेशन अभी सेट नहीं है – एडमिन से कहें। अभी सिर्फ साइटों के बीच का रास्ता दिख रहा है।',locMissing:'इनकी लोकेशन नहीं मिली: {n}',skippedSites:'गिनती में नहीं (सफाई नहीं हुई): {n}',locOff:'इस ऐप के लिए लोकेशन बंद है। लोकेशन की अनुमति दें (ताले वाले आइकन / फोन सेटिंग में) ताकि ऑफिस देख सके कि आप साइट पर हैं।',locUnavail:'अभी आपकी लोकेशन नहीं मिल रही। फोन में GPS / लोकेशन चालू करें।',deleteEntry:'यह एंट्री हटाएँ',deleteEntryQ:'इस साइट की आपकी सारी फोटो और जानकारी हटाएँ?',entryDeleted:'एंट्री हटा दी गई',undo:'वापस लाएँ',restored:'वापस आ गई ✓'},
+  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।',withN:'साथ में: {n}',morning:'सुबह',evening:'शाम',fullDay:'पूरा दिन',route:'रास्ता',home:'घर',openMaps:'Google Maps में रास्ता खोलें',routeLoading:'रास्ता लोड हो रहा है…',homeMissing:'आपके घर की लोकेशन अभी सेट नहीं है – एडमिन से कहें। अभी सिर्फ साइटों के बीच का रास्ता दिख रहा है।',locMissing:'इनकी लोकेशन नहीं मिली: {n}',skippedSites:'गिनती में नहीं (सफाई नहीं हुई): {n}',locOff:'इस ऐप के लिए लोकेशन बंद है। लोकेशन की अनुमति दें (ताले वाले आइकन / फोन सेटिंग में) ताकि ऑफिस देख सके कि आप साइट पर हैं।',locUnavail:'अभी आपकी लोकेशन नहीं मिल रही। फोन में GPS / लोकेशन चालू करें।',deleteEntry:'यह एंट्री हटाएँ',deleteEntryQ:'इस साइट की आपकी सारी फोटो और जानकारी हटाएँ?',entryDeleted:'एंट्री हटा दी गई',undo:'वापस लाएँ',restored:'वापस आ गई ✓',pickUp:'{n} को लें',dropOff:'{n} को छोड़ें',willPick:'{n} आपको घर से लेने आएँगे',youDrive:'आप गाड़ी चलाएँगे · {n} को साथ लें',noVehicle:'इस ट्रिप के लिए गाड़ी नहीं है – एडमिन से बात करें',offRoute:'{n} ड्राइवर के रास्ते में नहीं है – एडमिन से बात करें',riderNoHome:'आपके घर की लोकेशन सेट नहीं है – एडमिन से कहें ताकि आपको घर से लिया जा सके।'},
  gu:{hello:'નમસ્તે',today:'આજે',yesterday:'ગઈકાલે',tomorrow:'આવતીકાલે',noSites:'આ દિવસે કોઈ સાઇટ નથી',siteNotInList:'સાઇટ લિસ્ટમાં નથી',
   before:'પહેલાંના ફોટા (Before)',after:'પછીના ફોટા (After)',camera:'કેમેરા',gallery:'ગેલેરી',panels:'તમે કેટલી પેનલ સાફ કરી',usual:'સામાન્ય રીતે',
   moneyQ:'ક્લાયન્ટ પાસેથી પૈસા મળ્યા?',yes:'હા',no:'ના',amount:'મળેલી રકમ (₹)',cash:'રોકડા',upi:'UPI',cheque:'ચેક',other:'બીજું',
@@ -239,7 +240,7 @@ const T = {
   map:'નકશો',call:'કૉલ',others:'+{n} બીજા ક્લીનર',sites:'{n} સાઇટ',site1:'1 સાઇટ',badLink:'આ લિંક સાચી નથી. એડમિન પાસેથી તમારી લિંક માંગો.',
   language:'ભાષા',retry:'ફરી પ્રયાસ',maxPhotos:'વધુમાં વધુ {n} ફોટા',preparing:'તૈયાર થાય છે…',waiting:'રાહ',failed:'નિષ્ફળ',addedByYou:'તમે ઉમેર્યું',
   waitUpload:'ફોટા અપલોડ થાય છે… {n} બાકી',notReadable:'આ ફોટો વાંચી શકાયો નથી. કેમેરાથી લો.',unsaved:'ફેરફાર સેવ નથી થયા. બહાર જવું?',
-  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.',withN:'સાથે: {n}',morning:'સવાર',evening:'સાંજ',fullDay:'આખો દિવસ',route:'રસ્તો',home:'ઘર',openMaps:'Google Maps માં રસ્તો ખોલો',routeLoading:'રસ્તો લોડ થાય છે…',homeMissing:'તમારા ઘરનું લોકેશન હજી સેટ નથી – એડમિનને કહો. હમણાં ફક્ત સાઇટ વચ્ચેનો રસ્તો દેખાય છે.',locMissing:'આનું લોકેશન મળ્યું નથી: {n}',skippedSites:'ગણતરીમાં નથી (સફાઈ ન થઈ): {n}',locOff:'આ એપ માટે લોકેશન બંધ છે. લોકેશનની મંજૂરી આપો (તાળાના આઇકન / ફોન સેટિંગમાં) જેથી ઓફિસ જોઈ શકે કે તમે સાઇટ પર છો.',locUnavail:'હમણાં તમારું લોકેશન મળતું નથી. ફોનમાં GPS / લોકેશન ચાલુ કરો.',deleteEntry:'આ એન્ટ્રી કાઢી નાખો',deleteEntryQ:'આ સાઇટના તમારા બધા ફોટા અને માહિતી કાઢી નાખવી?',entryDeleted:'એન્ટ્રી કાઢી નાખી',undo:'પાછું લાવો',restored:'પાછું આવી ગયું ✓'}
+  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.',withN:'સાથે: {n}',morning:'સવાર',evening:'સાંજ',fullDay:'આખો દિવસ',route:'રસ્તો',home:'ઘર',openMaps:'Google Maps માં રસ્તો ખોલો',routeLoading:'રસ્તો લોડ થાય છે…',homeMissing:'તમારા ઘરનું લોકેશન હજી સેટ નથી – એડમિનને કહો. હમણાં ફક્ત સાઇટ વચ્ચેનો રસ્તો દેખાય છે.',locMissing:'આનું લોકેશન મળ્યું નથી: {n}',skippedSites:'ગણતરીમાં નથી (સફાઈ ન થઈ): {n}',locOff:'આ એપ માટે લોકેશન બંધ છે. લોકેશનની મંજૂરી આપો (તાળાના આઇકન / ફોન સેટિંગમાં) જેથી ઓફિસ જોઈ શકે કે તમે સાઇટ પર છો.',locUnavail:'હમણાં તમારું લોકેશન મળતું નથી. ફોનમાં GPS / લોકેશન ચાલુ કરો.',deleteEntry:'આ એન્ટ્રી કાઢી નાખો',deleteEntryQ:'આ સાઇટના તમારા બધા ફોટા અને માહિતી કાઢી નાખવી?',entryDeleted:'એન્ટ્રી કાઢી નાખી',undo:'પાછું લાવો',restored:'પાછું આવી ગયું ✓',pickUp:'{n} ને લો',dropOff:'{n} ને મૂકો',willPick:'{n} તમને ઘરેથી લેવા આવશે',youDrive:'તમે ગાડી ચલાવશો · {n} ને સાથે લો',noVehicle:'આ ટ્રિપ માટે વાહન નથી – એડમિનને કહો',offRoute:'{n} ડ્રાઇવરના રસ્તામાં નથી – એડમિનને કહો',riderNoHome:'તમારા ઘરનું લોકેશન સેટ નથી – એડમિનને કહો જેથી તમને ઘરેથી લઈ શકાય.'}
 };
 const LOCALE = {en:'en-IN',hi:'hi-IN',gu:'gu-IN'};
 let LANG = localStorage.getItem('sc_lang') || (/^gu/.test(navigator.language)?'gu':/^hi/.test(navigator.language)?'hi':'en');
@@ -407,13 +408,26 @@ async function renderRoute(date, count){
   if(!r.trips.length){ box.innerHTML=(r.skipped&&r.skipped.length)?'<div class="route"><div class="warn" style="margin:0">'+esc(t('skippedSites',r.skipped.join(', ')))+'</div></div>':''; return; }
   const lbl=l=>t(l==='Morning'?'morning':l==='Evening'?'evening':'fullDay');
   let h='<div class="route">';
+  const step=p=>p.t==='home'?'🏠 '+esc(t('home')):p.t==='pick'?'👤 '+esc(t('pickUp',p.n)):p.t==='drop'?'👤 '+esc(t('dropOff',p.n)):'<b>'+esc(p.n)+'</b>';
   r.trips.forEach(tr=>{
-    const path=(r.homeMissing?[]:['🏠 '+t('home')]).concat(tr.stops.map(x=>'<b>'+esc(x)+'</b>')).concat(r.homeMissing?[]:['🏠 '+t('home')]);
+    if(tr.role==='rider'){
+      h+='<div class="trip"><h3><span>'+shiftTag(tr.label)+esc(t('route'))+'</span></h3>'+
+         '<div class="ride">🛵 '+esc(t('willPick',tr.driver))+'</div>'+
+         '<div class="path">🏠 '+esc(t('home'))+' → '+tr.stops.map(x=>'<b>'+esc(x)+'</b>').join(' → ')+' → 🏠 '+esc(t('home'))+'</div></div>';
+      return;
+    }
+    const path=(tr.path&&tr.path.length?tr.path.map(step):tr.stops.map(x=>'<b>'+esc(x)+'</b>'));
     h+='<div class="trip"><h3><span>'+shiftTag(tr.label)+esc(t('route'))+'</span>'+(tr.km?'<span class="km">'+(r.approx?'≈ ':'')+tr.km+' km</span>':'')+'</h3>'+
+       (tr.role==='driver'?'<div class="ride">🛵 '+esc(t('youDrive',tr.riders.join(', ')))+'</div>':'')+
        '<div class="path">'+path.join(' → ')+'</div>'+
        (tr.mapsUrl?'<a class="btn btn-dark" target="_blank" rel="noopener" href="'+esc(tr.mapsUrl)+'">'+IC.pin+esc(t('openMaps'))+'</a>':'')+'</div>';
   });
-  if(r.homeMissing) h+='<div class="warn">'+esc(t('homeMissing'))+'</div>';
+  const lblOf=l=>t(l==='Morning'?'morning':l==='Evening'?'evening':'fullDay');
+  (r.warnings||[]).forEach(w=>{ const p=w.split('|');
+    if(p[0]==='noVehicle') h+='<div class="warn">'+esc(lblOf(p[1])+': '+t('noVehicle'))+'</div>';
+    else if(p[0]==='offRoute') h+='<div class="warn">'+esc(lblOf(p[1])+': '+t('offRoute',p.slice(2).join('|')))+'</div>';
+    else if(p[0]==='riderNoHome') h+='<div class="warn">'+esc(t('riderNoHome'))+'</div>'; });
+  if(r.homeMissing && r.trips.some(x=>x.role!=='rider')) h+='<div class="warn">'+esc(t('homeMissing'))+'</div>';
   if(r.missing&&r.missing.length) h+='<div class="warn">'+esc(t('locMissing',r.missing.join(', ')))+'</div>';
   if(r.skipped&&r.skipped.length) h+='<div class="warn">'+esc(t('skippedSites',r.skipped.join(', ')))+'</div>';
   h+='</div>';

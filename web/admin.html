@@ -321,12 +321,45 @@ async function loadDay(fresh){
 async function loadTravel(date){
   const box=$('dTravel'); if(!box) return;
   box.innerHTML='';
-  let tr; try{ tr=await call('ad_travel',{from:date,to:date}); }catch(e){ if(DATE===date) box.innerHTML='<div class="banner bad">Km: '+esc(e.message)+'</div>'; return; }
-  if(DATE!==date || !tr.length) return;
-  box.innerHTML='<div class="card pad"><h3 style="margin-bottom:6px">Travel today <span class="mute" style="font-weight:500;font-size:12.5px">· road km for sites actually submitted</span></h3>'+
-    tr.map(x=>'<div class="vrow" style="margin:6px 0"><span><b>'+esc(x.cleaner)+'</b></span><span><b>'+(x.approx?'≈ ':'')+x.km+' km</b></span><span class="mute">'+x.trips.map(t=>esc(t.label)+': '+t.km+' km').join(' · ')+'</span>'+
-      (x.homeMissing?'<span class="nt" style="color:var(--warn)">Home location not set – km counts between sites only (Cleaners tab → Home).</span>':'')+
-      (x.missing.length?'<span class="nt" style="color:var(--warn)">No map link for: '+esc(x.missing.join(', '))+'</span>':'')+'</div>').join('')+'</div>';
+  let tr=[], rides=[], err='';
+  await Promise.all([
+    call('ad_travel',{from:date,to:date}).then(x=>tr=x).catch(e=>err=e.message),
+    call('ad_rides',{date}).then(x=>rides=x).catch(()=>{})
+  ]);
+  if(DATE!==date) return;
+  if(err){ box.innerHTML='<div class="banner bad">Km: '+esc(err)+'</div>'; return; }
+  if(!tr.length && !rides.length) return;
+  const roleTxt=t=>t.role==='driver'?'drove, picked up '+t.riders.join(', '):t.role==='rider'?'rode with '+t.driver:'own vehicle';
+  let h='<div class="card pad"><h3 style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Travel today <span class="mute" style="font-weight:500;font-size:12.5px">· road km, sites actually submitted</span></span>'+
+    (rides.length?'<button class="btn b-ghost" id="ridesBtn" style="min-height:36px;font-size:13px">🛵 Who drives?</button>':'')+'</h3>';
+  if(!tr.length) h+='<p class="mute" style="margin:4px 0">No submitted sites yet today.</p>';
+  h+=tr.map(x=>'<div class="vrow" style="margin:6px 0"><span><b>'+esc(x.cleaner)+'</b></span><span><b>'+(x.approx?'≈ ':'')+x.km+' km</b> <span class="mute">paid</span></span>'+
+      (x.pkm?'<span class="mute">+ '+x.pkm+' km as passenger</span>':'')+
+      '<span class="nt">'+x.trips.map(t=>esc(t.label)+': '+esc(roleTxt(t))+' · '+(t.role==='rider'?t.pkm+' km passenger':t.km+' km')).join('<br>')+'</span>'+
+      (x.homeMissing&&x.trips.some(t=>t.role!=='rider')?'<span class="nt" style="color:var(--warn)">Home location not set – km counts between sites only (Cleaners tab → Home).</span>':'')+
+      (x.missing.length?'<span class="nt" style="color:var(--warn)">No map link for: '+esc(x.missing.join(', '))+'</span>':'')+
+      (x.warnings||[]).map(w=>{ const p=w.split('|'); return '<span class="nt" style="color:var(--warn)">'+esc(p[0]==='noVehicle'?p[1]+': no vehicle and nobody to ride with':p[0]==='offRoute'?p[1]+': '+p.slice(2).join('|')+' not on driver’s route':p[0]==='riderNoHome'?'Home not set – pick-up not counted':'')+'</span>'; }).join('')+'</div>').join('');
+  h+='</div>';
+  box.innerHTML=h;
+  const rb=$('ridesBtn'); if(rb) rb.onclick=()=>ridesModal(date, rides);
+}
+function ridesModal(date, rides){
+  const desc=r=>r.trips.map(t=>t.label+': '+(t.role==='driver'?'drives '+t.riders.join(', '):t.role==='rider'?'rides with '+t.driver:'own vehicle')).join(' · ');
+  const m=modal('<h3>Who drives on '+esc(pretty(date))+'?</h3><p class="mute">Auto = cleaners without a vehicle ride with a partner who has one. Change it here for today only.</p>'+
+    rides.map((r,i)=>'<div class="f"><label>'+esc(r.cleaner)+' <i>'+(r.vehicle?'🛵 has vehicle':'no vehicle')+' · now: '+esc(desc(r))+'</i></label>'+
+      '<select class="inp" data-i="'+i+'"><option value="">Auto</option><option value="OWN"'+(r.setting==='OWN'?' selected':'')+'>Own vehicle (travels alone)</option>'+
+      r.partners.map(p=>'<option value="'+esc(p)+'"'+(r.setting.toLowerCase()===p.toLowerCase()?' selected':'')+'>Rides with '+esc(p)+'</option>').join('')+'</select></div>').join('')+
+    '<div class="row"><button class="btn b-ghost" data-a="n">Close</button><button class="btn b-sun" data-a="y">Save</button></div>');
+  m.el.querySelector('[data-a=n]').onclick=()=>m.close();
+  m.el.querySelector('[data-a=y]').onclick=async(ev)=>{
+    ev.target.disabled=true; ev.target.innerHTML='<span class="spin"></span>';
+    try{
+      for(const sel of m.el.querySelectorAll('select[data-i]')){
+        const r=rides[+sel.dataset.i]; if(sel.value!==(r.setting||'')) await call('ad_setRide',{date,cleaner:r.cleaner,value:sel.value});
+      }
+      m.close(); toast('Saved for '+pretty(date),{type:'ok'}); loadTravel(date);
+    }catch(e){ toast(e.message,{type:'bad'}); ev.target.disabled=false; ev.target.textContent='Save'; }
+  };
 }
 function gStatus(g){
   const v=g.visits;
@@ -541,12 +574,14 @@ async function renderCl(){
   h+='<div class="card">'+(d.list.length?d.list.map((c,i)=>'<div class="cl"><div class="tt"><b>'+esc(c.name)+'</b><small>'+
       (c.hasLink?(c.active?'<span style="color:var(--ok)">● Link active</span>':'<span style="color:var(--bad)">● Link off</span>'):'No link yet')+
       (c.lastSeen?' · last used '+esc(c.lastSeen.slice(0,16)):'')+(c.inSolarOps?'':' · not in SolarOps')+
-      ' · '+(c.homeSet?'<span style="color:var(--ok)">🏠 home set</span>':'<span style="color:var(--warn)">🏠 home not set</span>')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
+      ' · '+(c.homeSet?'<span style="color:var(--ok)">🏠 home set</span>':'<span style="color:var(--warn)">🏠 home not set</span>')+
+      ' · '+(c.vehicle?'🛵 has vehicle':'<span style="color:var(--warn)">no vehicle</span>')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
   el.innerHTML=h;
   d.list.forEach((c,i)=>{
     const bt=el.querySelector('[data-i="'+i+'"]');
     const add=(cls,label,fn)=>{ const b=document.createElement('button'); b.className='btn '+cls; b.innerHTML=label; b.onclick=fn; bt.appendChild(b); };
     add('b-ghost','🏠 Home',()=>homeFlow(c));
+    add('b-ghost',c.vehicle?'🛵 Vehicle: Yes':'🛵 Vehicle: No',async()=>{ try{ await call('ad_setVehicle',{name:c.name,has:!c.vehicle}); toast(c.name+': '+(c.vehicle?'no vehicle':'has vehicle'),{type:'ok'}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
     if(!c.hasLink){ add('b-sun','Create link',()=>linkFlow(c,false)); return; }
     if(c.active){
       add('b-wa',IC.wa+'Send',()=>linkFlow(c,false));
@@ -606,18 +641,19 @@ async function loadMoney(){
     MROWS=res[0]; TRAVEL=res[1];
   }catch(e){ out.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; return; }
   const kmBy={}; let anyApprox=false;
-  TRAVEL.forEach(x=>{ kmBy[x.cleaner]=(kmBy[x.cleaner]||0)+x.km; if(x.approx) anyApprox=true; });
+  const pkmBy={};
+  TRAVEL.forEach(x=>{ kmBy[x.cleaner]=(kmBy[x.cleaner]||0)+x.km; pkmBy[x.cleaner]=(pkmBy[x.cleaner]||0)+(x.pkm||0); if(x.approx) anyApprox=true; });
   const by={};
   MROWS.forEach(r=>{ const c=by[r.cleaner]||(by[r.cleaner]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}); c.visits++; c.panels+=Number(r.panels)||0; if(r.amount){ c[r.payMode||'Other']=(c[r.payMode||'Other']||0)+Number(r.amount); c.total+=Number(r.amount); } });
   Object.keys(kmBy).forEach(n=>{ if(!by[n]) by[n]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}; });
   const names=Object.keys(by).sort();
-  let h=(kmErr?'<div class="banner bad">Km: '+esc(kmErr)+'</div>':'')+'<h2>By cleaner</h2><div class="card tblw"><table><tr><th>Cleaner</th><th class="n">Visits</th><th class="n">Panels</th><th class="n">Km</th><th class="n">Cash</th><th class="n">UPI</th><th class="n">Cheque/Other</th><th class="n">Total</th></tr>'+
-    names.map(n=>{ const c=by[n]; return '<tr><td>'+esc(n)+'</td><td class="n">'+c.visits+'</td><td class="n">'+c.panels+'</td><td class="n">'+(kmBy[n]!==undefined?(Math.round(kmBy[n]*10)/10):'—')+'</td><td class="n">'+fmtMoney(c.Cash)+'</td><td class="n">'+fmtMoney(c.UPI)+'</td><td class="n">'+fmtMoney(c.Cheque+c.Other)+'</td><td class="n"><b>'+fmtMoney(c.total)+'</b></td></tr>'; }).join('')+
-    (names.length?'':'<tr><td colspan="8" class="mute">No submitted visits in this period.</td></tr>')+'</table></div>';
+  let h=(kmErr?'<div class="banner bad">Km: '+esc(kmErr)+'</div>':'')+'<h2>By cleaner</h2><div class="card tblw"><table><tr><th>Cleaner</th><th class="n">Visits</th><th class="n">Panels</th><th class="n">Km (paid)</th><th class="n">Passenger km</th><th class="n">Cash</th><th class="n">UPI</th><th class="n">Cheque/Other</th><th class="n">Total</th></tr>'+
+    names.map(n=>{ const c=by[n]; return '<tr><td>'+esc(n)+'</td><td class="n">'+c.visits+'</td><td class="n">'+c.panels+'</td><td class="n">'+(kmBy[n]!==undefined?(Math.round(kmBy[n]*10)/10):'—')+'</td><td class="n mute">'+(pkmBy[n]?(Math.round(pkmBy[n]*10)/10):'—')+'</td><td class="n">'+fmtMoney(c.Cash)+'</td><td class="n">'+fmtMoney(c.UPI)+'</td><td class="n">'+fmtMoney(c.Cheque+c.Other)+'</td><td class="n"><b>'+fmtMoney(c.total)+'</b></td></tr>'; }).join('')+
+    (names.length?'':'<tr><td colspan="9" class="mute">No submitted visits in this period.</td></tr>')+'</table></div>';
   if(TRAVEL.length){
     h+='<h2>Travel by day</h2><div class="card tblw"><table><tr><th>Date</th><th>Cleaner</th><th>Trips</th><th class="n">Km</th></tr>'+
-      TRAVEL.map(x=>'<tr><td>'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td><td>'+esc(x.cleaner)+(x.homeMissing?' <span style="color:var(--warn)">(no home)</span>':'')+'</td><td class="mute">'+x.trips.map(t=>esc(t.label)+': '+esc(t.stops.join(' → '))+' ('+t.km+')').join('<br>')+'</td><td class="n"><b>'+x.km+'</b></td></tr>').join('')+'</table></div>'+
-      '<p class="mute" style="margin:6px 4px">Road distance by Google Maps: home → sites → home, with a separate round trip for Morning and Evening shifts. Only sites the cleaner submitted are counted.'+(anyApprox?' ≈ = Google Maps was unavailable, straight-line estimate used.':'')+'</p>';
+      TRAVEL.map(x=>'<tr><td>'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td><td>'+esc(x.cleaner)+(x.homeMissing?' <span style="color:var(--warn)">(no home)</span>':'')+'</td><td class="mute">'+x.trips.map(t=>esc(t.label)+': '+(t.role==='rider'?'🛵 with '+esc(t.driver)+' – '+esc(t.stops.join(' → '))+' ('+t.pkm+' passenger)':(t.role==='driver'?'🛵 picked up '+esc(t.riders.join(', '))+' – ':'')+esc(t.stops.join(' → '))+' ('+t.km+')')).join('<br>')+'</td><td class="n"><b>'+x.km+'</b></td></tr>').join('')+'</table></div>'+
+      '<p class="mute" style="margin:6px 4px">Road distance by Google Maps: home → sites → home, with a separate round trip for Morning and Evening shifts. On shared vehicles the driver’s km includes picking up and dropping the rider; riders get passenger km only (not paid). Only sites the cleaner submitted are counted.'+(anyApprox?' ≈ = Google Maps was unavailable, straight-line estimate used.':'')+'</p>';
   }
   const withMoney=MROWS.filter(r=>r.amount);
   h+='<h2>Money entries ('+withMoney.length+')</h2><div class="card tblw"><table><tr><th>Date</th><th>Client</th><th>Cleaner</th><th class="n">Amount</th><th>Mode</th><th>Note</th></tr>'+
