@@ -138,6 +138,19 @@ textarea.inp{min-height:84px;resize:vertical}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{min-height:70vh;display:grid;place-items:center;text-align:center;padding:24px}
 .center .big{width:46px;height:46px;border-width:5px}
+.route{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin:10px 0}
+.route h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.route h3 .km{font-size:14px;color:var(--ok);font-weight:800;white-space:nowrap}
+.route .path{font-size:14px;color:var(--muted);margin:4px 0 10px;line-height:1.6}
+.route .path b{color:var(--ink);font-weight:700}
+.route a.btn{min-height:46px;font-size:15px;text-decoration:none}
+.route .trip+.trip{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.route .warn{font-size:13px;color:var(--warn);margin-top:8px}
+.shift{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.sh-Morning{background:var(--sunSoft);color:var(--warn)}
+.sh-Evening{background:var(--infoSoft);color:var(--info)}
+.sh-Full{background:var(--line);color:var(--muted)}
+.team{color:var(--ink);font-size:14px;margin-top:3px;font-weight:600}
 .lockmsg{padding:14px;border-radius:14px;background:var(--okSoft);color:var(--ok);font-weight:700;margin:10px 0}
 .mute{color:var(--muted)}
 </style>
@@ -158,6 +171,7 @@ textarea.inp{min-height:84px;resize:vertical}
   <main>
     <div id="queueBanner" class="banner hidden"></div>
     <div class="dayhead"><h2 id="dayTitle"></h2><span id="dayCount"></span></div>
+    <div id="route"></div>
     <div id="list"></div>
   </main>
   <div class="fab" id="fab"><button class="btn btn-ghost" id="btnUnplanned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg><span data-t="siteNotInList"></span></button></div>
@@ -197,7 +211,7 @@ const T = {
   map:'Map',call:'Call',others:'+{n} more cleaner',sites:'{n} sites',site1:'1 site',badLink:'This link is not valid. Please ask admin for your link.',
   language:'Language',retry:'Retry',maxPhotos:'Maximum {n} photos',preparing:'Preparing…',waiting:'Waiting',failed:'Failed',addedByYou:'Added by you',
   waitUpload:'Uploading photos… {n} left',notReadable:'This photo could not be read. Try the camera.',unsaved:'You have unsaved changes. Leave?',
-  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.'},
+  leave:'Leave',stay:'Stay',saving:'Saving…',time:'Time',done2:'Done',colleague:'{n} photo(s) already uploaded by your colleague for this site. You can add yours or just enter your panel count.',withN:'With {n}',morning:'Morning',evening:'Evening',fullDay:'Full day',route:'Route',home:'Home',openMaps:'Open route in Google Maps',routeLoading:'Loading route…',homeMissing:'Your home location is not set yet – ask admin. Route shown between sites only.',locMissing:'Location not available for: {n}'},
  hi:{hello:'नमस्ते',today:'आज',yesterday:'बीता कल',tomorrow:'आने वाला कल',noSites:'इस दिन कोई साइट नहीं',siteNotInList:'साइट लिस्ट में नहीं है',
   before:'पहले की फोटो (Before)',after:'बाद की फोटो (After)',camera:'कैमरा',gallery:'गैलरी',panels:'आपने कितने पैनल साफ किए',usual:'आमतौर पर',
   moneyQ:'क्या क्लाइंट से पैसे मिले?',yes:'हाँ',no:'नहीं',amount:'मिली रकम (₹)',cash:'कैश',upi:'UPI',cheque:'चेक',other:'अन्य',
@@ -211,7 +225,7 @@ const T = {
   map:'मैप',call:'कॉल',others:'+{n} और क्लीनर',sites:'{n} साइट',site1:'1 साइट',badLink:'यह लिंक सही नहीं है। एडमिन से अपना लिंक माँगें।',
   language:'भाषा',retry:'फिर से कोशिश',maxPhotos:'ज़्यादा से ज़्यादा {n} फोटो',preparing:'तैयार हो रहा है…',waiting:'इंतज़ार',failed:'फेल',addedByYou:'आपने जोड़ा',
   waitUpload:'फोटो अपलोड हो रही हैं… {n} बाकी',notReadable:'यह फोटो पढ़ी नहीं जा सकी। कैमरा से लें।',unsaved:'बदलाव सेव नहीं हुए। बाहर जाएँ?',
-  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।'},
+  leave:'बाहर जाएँ',stay:'रुकें',saving:'सेव हो रहा है…',time:'समय',done2:'हो गया',colleague:'इस साइट की {n} फोटो आपके साथी ने डाल दी हैं। आप अपनी फोटो डाल सकते हैं या सिर्फ अपने पैनल की संख्या भरें।',withN:'साथ में: {n}',morning:'सुबह',evening:'शाम',fullDay:'पूरा दिन',route:'रास्ता',home:'घर',openMaps:'Google Maps में रास्ता खोलें',routeLoading:'रास्ता लोड हो रहा है…',homeMissing:'आपके घर की लोकेशन अभी सेट नहीं है – एडमिन से कहें। अभी सिर्फ साइटों के बीच का रास्ता दिख रहा है।',locMissing:'इनकी लोकेशन नहीं मिली: {n}'},
  gu:{hello:'નમસ્તે',today:'આજે',yesterday:'ગઈકાલે',tomorrow:'આવતીકાલે',noSites:'આ દિવસે કોઈ સાઇટ નથી',siteNotInList:'સાઇટ લિસ્ટમાં નથી',
   before:'પહેલાંના ફોટા (Before)',after:'પછીના ફોટા (After)',camera:'કેમેરા',gallery:'ગેલેરી',panels:'તમે કેટલી પેનલ સાફ કરી',usual:'સામાન્ય રીતે',
   moneyQ:'ક્લાયન્ટ પાસેથી પૈસા મળ્યા?',yes:'હા',no:'ના',amount:'મળેલી રકમ (₹)',cash:'રોકડા',upi:'UPI',cheque:'ચેક',other:'બીજું',
@@ -225,7 +239,7 @@ const T = {
   map:'નકશો',call:'કૉલ',others:'+{n} બીજા ક્લીનર',sites:'{n} સાઇટ',site1:'1 સાઇટ',badLink:'આ લિંક સાચી નથી. એડમિન પાસેથી તમારી લિંક માંગો.',
   language:'ભાષા',retry:'ફરી પ્રયાસ',maxPhotos:'વધુમાં વધુ {n} ફોટા',preparing:'તૈયાર થાય છે…',waiting:'રાહ',failed:'નિષ્ફળ',addedByYou:'તમે ઉમેર્યું',
   waitUpload:'ફોટા અપલોડ થાય છે… {n} બાકી',notReadable:'આ ફોટો વાંચી શકાયો નથી. કેમેરાથી લો.',unsaved:'ફેરફાર સેવ નથી થયા. બહાર જવું?',
-  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.'}
+  leave:'બહાર જાઓ',stay:'રહો',saving:'સેવ થાય છે…',time:'સમય',done2:'થઈ ગયું',colleague:'આ સાઇટના {n} ફોટા તમારા સાથીએ મૂકી દીધા છે. તમે તમારા ફોટા ઉમેરી શકો અથવા ફક્ત તમારી પેનલની સંખ્યા લખો.',withN:'સાથે: {n}',morning:'સવાર',evening:'સાંજ',fullDay:'આખો દિવસ',route:'રસ્તો',home:'ઘર',openMaps:'Google Maps માં રસ્તો ખોલો',routeLoading:'રસ્તો લોડ થાય છે…',homeMissing:'તમારા ઘરનું લોકેશન હજી સેટ નથી – એડમિનને કહો. હમણાં ફક્ત સાઇટ વચ્ચેનો રસ્તો દેખાય છે.',locMissing:'આનું લોકેશન મળ્યું નથી: {n}'}
 };
 const LOCALE = {en:'en-IN',hi:'hi-IN',gu:'gu-IN'};
 let LANG = localStorage.getItem('sc_lang') || (/^gu/.test(navigator.language)?'gu':/^hi/.test(navigator.language)?'hi':'en');
@@ -362,19 +376,49 @@ async function renderList(){
   $('dayCount').textContent=items.length===1?t('site1'):t('sites',items.length);
   $('fab').classList.toggle('hidden', !canUpload(SEL));
   const box=$('list');
+  renderRoute(SEL, items.length);
   if(!items.length){ box.innerHTML='<div class="empty">'+IC.sun+'<p>'+esc(t('noSites'))+'</p></div>'; updateBanner(); return; }
   const all=await store.all();
   box.innerHTML='';
   items.forEach((it,i)=>{
     const pend=all.filter(q=>q.date===it.date && q.customer.toLowerCase()===it.customer.toLowerCase()).length;
-    const sub=[it.time, it.area||it.address, it.others?t('others',it.others):'', it.unplanned?t('addedByYou'):''].filter(Boolean).join(' · ');
+    const sub=[it.time, it.area||it.address, it.unplanned?t('addedByYou'):''].filter(Boolean).join(' · ');
+    const team=(it.team&&it.team.length)?'<div class="team">👥 '+esc(t('withN',it.team.join(', ')))+'</div>':'';
     const b=document.createElement('button'); b.className='card';
-    b.innerHTML='<div class="num">'+(i+1)+'</div><div class="body"><div class="t">'+esc(it.customer)+'</div>'+(sub?'<div class="s">'+esc(sub)+'</div>':'')+badgeFor(it,pend)+'</div><div class="chev">'+IC.chev+'</div>';
+    b.innerHTML='<div class="num">'+(i+1)+'</div><div class="body"><div class="t">'+shiftTag(it.shift)+esc(it.customer)+'</div>'+(sub?'<div class="s">'+esc(sub)+'</div>':'')+team+badgeFor(it,pend)+'</div><div class="chev">'+IC.chev+'</div>';
     b.onclick=()=>openVisit(it);
     box.appendChild(b);
   });
   updateBanner();
 }
+/* ---------------- route ---------------- */
+const ROUTES=new Map();
+function shiftTag(sh){ if(!sh) return ''; const k=sh==='Morning'?'morning':sh==='Evening'?'evening':'fullDay'; return '<span class="shift sh-'+sh.split(' ')[0]+'">'+esc(t(k))+'</span>'; }
+async function renderRoute(date, count){
+  const box=$('route');
+  if(!count){ box.innerHTML=''; return; }
+  let r=ROUTES.get(date);
+  if(!r){
+    box.innerHTML='<div class="route"><span class="spin dark" style="width:16px;height:16px;border-width:2px"></span> <span class="mute">'+esc(t('routeLoading'))+'</span></div>';
+    try{ r=await call('cl_route',{date},{retries:1}); ROUTES.set(date,r); }
+    catch(e){ if(SEL===date) box.innerHTML=''; return; }
+    if(SEL!==date) return;
+  }
+  if(!r.trips.length){ box.innerHTML=''; return; }
+  const lbl=l=>t(l==='Morning'?'morning':l==='Evening'?'evening':'fullDay');
+  let h='<div class="route">';
+  r.trips.forEach(tr=>{
+    const path=(r.homeMissing?[]:['🏠 '+t('home')]).concat(tr.stops.map(x=>'<b>'+esc(x)+'</b>')).concat(r.homeMissing?[]:['🏠 '+t('home')]);
+    h+='<div class="trip"><h3><span>'+shiftTag(tr.label)+esc(t('route'))+'</span>'+(tr.km?'<span class="km">'+(r.approx?'≈ ':'')+tr.km+' km</span>':'')+'</h3>'+
+       '<div class="path">'+path.join(' → ')+'</div>'+
+       (tr.mapsUrl?'<a class="btn btn-dark" target="_blank" rel="noopener" href="'+esc(tr.mapsUrl)+'">'+IC.pin+esc(t('openMaps'))+'</a>':'')+'</div>';
+  });
+  if(r.homeMissing) h+='<div class="warn">'+esc(t('homeMissing'))+'</div>';
+  if(r.missing&&r.missing.length) h+='<div class="warn">'+esc(t('locMissing',r.missing.join(', ')))+'</div>';
+  h+='</div>';
+  box.innerHTML=h;
+}
+
 async function updateBanner(){
   const all=await store.all(); const n=all.length; const el=$('queueBanner');
   if(!n){ el.classList.add('hidden'); return; }
@@ -456,7 +500,9 @@ function renderVisit(){
   const it=CUR.it, f=CUR.form, ro=CUR.locked||!CUR.editable;
   const mapHref = it.map && /^https?:\/\//i.test(it.map) ? it.map : (it.address ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.address) : '');
   let h='<div class="info">';
+  if(it.shift) h+='<span class="pill">'+shiftTag(it.shift).replace('margin-right:6px','')+'</span>';
   if(it.time) h+='<span class="pill">'+IC.clock+esc(it.time)+'</span>';
+  if(it.team&&it.team.length) h+='<span class="pill">👥 '+esc(t('withN',it.team.join(', ')))+'</span>';
   if(it.panels) h+='<span class="pill">'+IC.panel+esc(t('usual'))+': '+esc(it.panels)+'</span>';
   if(mapHref) h+='<a class="pill" target="_blank" rel="noopener" href="'+esc(mapHref)+'">'+IC.pin+esc(t('map'))+'</a>';
   if(it.phone) h+='<a class="pill" href="tel:'+esc(String(it.phone).replace(/[^\d+]/g,''))+'">'+IC.phone+esc(it.contact||t('call'))+'</a>';
@@ -665,7 +711,7 @@ $('btnUnplanned').onclick=async()=>{
 };
 
 /* ---------------- header buttons ---------------- */
-$('btnRefresh').onclick=()=>loadSchedule(true);
+$('btnRefresh').onclick=()=>{ ROUTES.clear(); loadSchedule(true); };
 $('btnLang').onclick=()=>{
   const m=modal('<h3>'+esc(t('language'))+'</h3><div class="langs">'+[['en','English'],['gu','ગુજરાતી'],['hi','हिंदी']].map(([k,l])=>'<button data-l="'+k+'" class="'+(LANG===k?'on':'')+'">'+l+'</button>').join('')+'</div>');
   m.el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; try{localStorage.setItem('sc_lang',LANG);}catch(e){} m.close(); applyStatic(); $('helloName').textContent=t('hello')+', '+ME.name; renderDates(); renderList(); if(CUR) renderVisit(); });

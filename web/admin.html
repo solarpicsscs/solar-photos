@@ -252,7 +252,7 @@ function showTab(tb){
   TAB=tb;
   document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));
   ['day','un','cl','money','set'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==tb));
-  const titles={day:'Day',un:'Unmatched uploads',cl:'Cleaners',money:'Money & panels',set:'Settings'};
+  const titles={day:'Day',un:'Unmatched uploads',cl:'Cleaners',money:'Money, panels & km',set:'Settings'};
   $('hTitle').textContent=titles[tb]; $('hSub').textContent=tb==='day'?'':(PING?PING.account:'');
   window.scrollTo(0,0);
   ({day:renderDay,un:renderUn,cl:renderCl,money:renderMoney,set:renderSet})[tb]();
@@ -268,7 +268,7 @@ function renderDay(){
   if(!DATE) DATE=(PING&&PING.today)||ymdLocal();
   const el=$('tab-day');
   el.innerHTML='<div class="toolbar"><button class="btn b-ghost" id="dPrev">‹</button><input class="inp" type="date" id="dDate" value="'+DATE+'"><button class="btn b-ghost" id="dNext">›</button><button class="btn b-ghost" id="dToday">Today</button></div>'+
-    '<div class="stats" id="dStats"></div><div class="chips" id="dFilt"></div><div id="dList"></div>';
+    '<div class="stats" id="dStats"></div><div id="dTravel"></div><div class="chips" id="dFilt"></div><div id="dList"></div>';
   $('dPrev').onclick=()=>{ DATE=addDays(DATE,-1); $('dDate').value=DATE; loadDay(); };
   $('dNext').onclick=()=>{ DATE=addDays(DATE,1); $('dDate').value=DATE; loadDay(); };
   $('dToday').onclick=()=>{ DATE=(PING&&PING.today)||ymdLocal(); $('dDate').value=DATE; loadDay(); };
@@ -282,10 +282,20 @@ async function loadDay(fresh){
   try{
     const d=await call('ad_day',{date:want,fresh:!!fresh});
     if(want!==DATE) return;
-    DAY=d; PREP.clear();
+    DAY=d; PREP.clear(); loadTravel(want);
     $('hSub').textContent=d.pretty;
     drawDay();
   }catch(e){ list.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; }
+}
+async function loadTravel(date){
+  const box=$('dTravel'); if(!box) return;
+  box.innerHTML='';
+  let tr; try{ tr=await call('ad_travel',{from:date,to:date}); }catch(e){ if(DATE===date) box.innerHTML='<div class="banner bad">Km: '+esc(e.message)+'</div>'; return; }
+  if(DATE!==date || !tr.length) return;
+  box.innerHTML='<div class="card pad"><h3 style="margin-bottom:6px">Travel today <span class="mute" style="font-weight:500;font-size:12.5px">· road km for sites actually submitted</span></h3>'+
+    tr.map(x=>'<div class="vrow" style="margin:6px 0"><span><b>'+esc(x.cleaner)+'</b></span><span><b>'+(x.approx?'≈ ':'')+x.km+' km</b></span><span class="mute">'+x.trips.map(t=>esc(t.label)+': '+t.km+' km').join(' · ')+'</span>'+
+      (x.homeMissing?'<span class="nt" style="color:var(--warn)">Home location not set – km counts between sites only (Cleaners tab → Home).</span>':'')+
+      (x.missing.length?'<span class="nt" style="color:var(--warn)">No map link for: '+esc(x.missing.join(', '))+'</span>':'')+'</div>').join('')+'</div>';
 }
 function gStatus(g){
   const v=g.visits;
@@ -486,11 +496,13 @@ async function renderCl(){
   h+='<p class="mute" style="margin:4px">Each cleaner gets a private link. They open it once and tap “Add to Home screen”. Turning a link off blocks that cleaner immediately.</p>';
   h+='<div class="card">'+(d.list.length?d.list.map((c,i)=>'<div class="cl"><div class="tt"><b>'+esc(c.name)+'</b><small>'+
       (c.hasLink?(c.active?'<span style="color:var(--ok)">● Link active</span>':'<span style="color:var(--bad)">● Link off</span>'):'No link yet')+
-      (c.lastSeen?' · last used '+esc(c.lastSeen.slice(0,16)):'')+(c.inSolarOps?'':' · not in SolarOps')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
+      (c.lastSeen?' · last used '+esc(c.lastSeen.slice(0,16)):'')+(c.inSolarOps?'':' · not in SolarOps')+
+      ' · '+(c.homeSet?'<span style="color:var(--ok)">🏠 home set</span>':'<span style="color:var(--warn)">🏠 home not set</span>')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
   el.innerHTML=h;
   d.list.forEach((c,i)=>{
     const bt=el.querySelector('[data-i="'+i+'"]');
     const add=(cls,label,fn)=>{ const b=document.createElement('button'); b.className='btn '+cls; b.innerHTML=label; b.onclick=fn; bt.appendChild(b); };
+    add('b-ghost','🏠 Home',()=>homeFlow(c));
     if(!c.hasLink){ add('b-sun','Create link',()=>linkFlow(c,false)); return; }
     if(c.active){
       add('b-wa',IC.wa+'Send',()=>linkFlow(c,false));
@@ -502,6 +514,18 @@ async function renderCl(){
       add('b-ghost','New link',()=>linkFlow(c,true));
     }
   });
+}
+function homeFlow(c){
+  const m=modal('<h3>Home location – '+esc(c.name)+'</h3><p class="mute">In Google Maps, long-press on the cleaner’s home to drop a pin → <b>Share</b> → <b>Copy link</b>, and paste it here. You can also type <b>latitude, longitude</b> (e.g. 23.0225, 72.5714).</p>'+
+    '<input class="inp" id="hmIn" placeholder="https://maps.app.goo.gl/…" value="'+esc(c.home||'')+'"><div class="row"><button class="btn b-ghost" data-a="n">Cancel</button><button class="btn b-sun" data-a="y">Save</button></div>');
+  const inp=m.el.querySelector('#hmIn');
+  m.el.querySelector('[data-a=n]').onclick=()=>m.close();
+  m.el.querySelector('[data-a=y]').onclick=async(ev)=>{
+    const v=inp.value.trim(); if(!v) return inp.focus();
+    ev.target.disabled=true; ev.target.innerHTML='<span class="spin"></span>';
+    try{ const r=await call('ad_setHome',{name:c.name,link:v}); m.close(); toast('Home saved ('+r.lat.toFixed(4)+', '+r.lng.toFixed(4)+')',{type:'ok'}); renderCl(); }
+    catch(e){ toast(e.message,{type:'bad',ms:7000}); ev.target.disabled=false; ev.target.textContent='Save'; }
+  };
 }
 async function linkFlow(c, regenerate){
   try{
@@ -526,19 +550,31 @@ function renderMoney(){
   el.innerHTML='<div class="card pad"><div class="two"><div class="f"><label>From</label><input class="inp" type="date" id="mFrom" value="'+MFROM+'"></div><div class="f"><label>To</label><input class="inp" type="date" id="mTo" value="'+MTO+'"></div></div>'+
     '<div class="toolbar"><button class="btn b-sun" id="mGo">Show</button><button class="btn b-ghost" id="mCopy">'+IC.copy+'Copy table</button></div></div><div id="mOut"></div>';
   $('mGo').onclick=()=>{ MFROM=$('mFrom').value; MTO=$('mTo').value; loadMoney(); };
-  $('mCopy').onclick=async()=>{ if(!MROWS) return; const tsv=['Date\tClient\tCleaner\tPanels\tAmount\tMode\tStatus\tNote'].concat(MROWS.map(r=>[r.date,r.customer,r.cleaner,r.notCleaned?'Not cleaned':r.panels,r.amount||'',r.payMode,r.status,String(r.note||'').replace(/\s+/g,' ')].join('\t'))).join('\n'); toast(await copyText(tsv)?'Copied – paste into Google Sheets/Excel':'Copy failed',{type:'ok'}); };
+  $('mCopy').onclick=async()=>{ if(!MROWS) return; /* visits table */ const tsv=['Date\tClient\tCleaner\tPanels\tAmount\tMode\tStatus\tNote'].concat(MROWS.map(r=>[r.date,r.customer,r.cleaner,r.notCleaned?'Not cleaned':r.panels,r.amount||'',r.payMode,r.status,String(r.note||'').replace(/\s+/g,' ')].join('\t'))).join('\n'); toast(await copyText(tsv)?'Copied – paste into Google Sheets/Excel':'Copy failed',{type:'ok'}); };
   loadMoney();
 }
 let MROWS=null;
 async function loadMoney(){
   const out=$('mOut'); loading(out);
-  try{ MROWS=await call('ad_money',{from:MFROM,to:MTO}); }catch(e){ out.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; return; }
+  let TRAVEL=[], kmErr='';
+  try{
+    const res=await Promise.all([call('ad_money',{from:MFROM,to:MTO}), call('ad_travel',{from:MFROM,to:MTO},{timeout:300000}).catch(e=>{ kmErr=e.message; return []; })]);
+    MROWS=res[0]; TRAVEL=res[1];
+  }catch(e){ out.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; return; }
+  const kmBy={}; let anyApprox=false;
+  TRAVEL.forEach(x=>{ kmBy[x.cleaner]=(kmBy[x.cleaner]||0)+x.km; if(x.approx) anyApprox=true; });
   const by={};
   MROWS.forEach(r=>{ const c=by[r.cleaner]||(by[r.cleaner]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}); c.visits++; c.panels+=Number(r.panels)||0; if(r.amount){ c[r.payMode||'Other']=(c[r.payMode||'Other']||0)+Number(r.amount); c.total+=Number(r.amount); } });
+  Object.keys(kmBy).forEach(n=>{ if(!by[n]) by[n]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}; });
   const names=Object.keys(by).sort();
-  let h='<h2>By cleaner</h2><div class="card tblw"><table><tr><th>Cleaner</th><th class="n">Visits</th><th class="n">Panels</th><th class="n">Cash</th><th class="n">UPI</th><th class="n">Cheque/Other</th><th class="n">Total</th></tr>'+
-    names.map(n=>{ const c=by[n]; return '<tr><td>'+esc(n)+'</td><td class="n">'+c.visits+'</td><td class="n">'+c.panels+'</td><td class="n">'+fmtMoney(c.Cash)+'</td><td class="n">'+fmtMoney(c.UPI)+'</td><td class="n">'+fmtMoney(c.Cheque+c.Other)+'</td><td class="n"><b>'+fmtMoney(c.total)+'</b></td></tr>'; }).join('')+
-    (names.length?'':'<tr><td colspan="7" class="mute">No submitted visits in this period.</td></tr>')+'</table></div>';
+  let h=(kmErr?'<div class="banner bad">Km: '+esc(kmErr)+'</div>':'')+'<h2>By cleaner</h2><div class="card tblw"><table><tr><th>Cleaner</th><th class="n">Visits</th><th class="n">Panels</th><th class="n">Km</th><th class="n">Cash</th><th class="n">UPI</th><th class="n">Cheque/Other</th><th class="n">Total</th></tr>'+
+    names.map(n=>{ const c=by[n]; return '<tr><td>'+esc(n)+'</td><td class="n">'+c.visits+'</td><td class="n">'+c.panels+'</td><td class="n">'+(kmBy[n]!==undefined?(Math.round(kmBy[n]*10)/10):'—')+'</td><td class="n">'+fmtMoney(c.Cash)+'</td><td class="n">'+fmtMoney(c.UPI)+'</td><td class="n">'+fmtMoney(c.Cheque+c.Other)+'</td><td class="n"><b>'+fmtMoney(c.total)+'</b></td></tr>'; }).join('')+
+    (names.length?'':'<tr><td colspan="8" class="mute">No submitted visits in this period.</td></tr>')+'</table></div>';
+  if(TRAVEL.length){
+    h+='<h2>Travel by day</h2><div class="card tblw"><table><tr><th>Date</th><th>Cleaner</th><th>Trips</th><th class="n">Km</th></tr>'+
+      TRAVEL.map(x=>'<tr><td>'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td><td>'+esc(x.cleaner)+(x.homeMissing?' <span style="color:var(--warn)">(no home)</span>':'')+'</td><td class="mute">'+x.trips.map(t=>esc(t.label)+': '+esc(t.stops.join(' → '))+' ('+t.km+')').join('<br>')+'</td><td class="n"><b>'+x.km+'</b></td></tr>').join('')+'</table></div>'+
+      '<p class="mute" style="margin:6px 4px">Road distance by Google Maps: home → sites → home, with a separate round trip for Morning and Evening shifts. Only sites the cleaner submitted are counted.'+(anyApprox?' ≈ = Google Maps was unavailable, straight-line estimate used.':'')+'</p>';
+  }
   const withMoney=MROWS.filter(r=>r.amount);
   h+='<h2>Money entries ('+withMoney.length+')</h2><div class="card tblw"><table><tr><th>Date</th><th>Client</th><th>Cleaner</th><th class="n">Amount</th><th>Mode</th><th>Note</th></tr>'+
     withMoney.map(r=>'<tr><td>'+esc(r.date.slice(8)+'/'+r.date.slice(5,7))+'</td><td>'+esc(r.customer)+'</td><td>'+esc(r.cleaner)+'</td><td class="n">'+fmtMoney(r.amount)+'</td><td>'+esc(r.payMode)+'</td><td class="mute">'+esc(r.note)+'</td></tr>').join('')+
@@ -552,8 +588,8 @@ async function loadMoney(){
  * ========================================================= */
 let INSPECT=null;
 const FIELDS={ // [key, label, required, guesses in priority order]
-  sched:[['date','Visit date',true,[/date/,/day/]],['customer','Client / site name',true,[/customer|client/,/site|apartment|society/,/^name$/]],['cleaner','Cleaner(s) assigned',true,[/cleaner/,/staff|team|assign|worker/]],['time','Time / slot',false,[/time|slot/]],['note','Instructions / note',false,[/note|remark|instruction|comment/]],['status','Status',false,[/status/]]],
-  cust:[['name','Client name',true,[/customer|client/,/site|apartment|society/,/name/]],['panels','Panel count',false,[/panel/]],['address','Address',false,[/address/]],['area','Area / locality',false,[/area|locality|zone/,/city/]],['map','Map / location link',false,[/map|location|pin/,/link/]],['contact','Contact person',false,[/contact.*(person|name)/,/person/]],['phone','Contact phone (used for “Open chat”)',false,[/phone|mobile|whatsapp/,/contact.*no|number/]]],
+  sched:[['date','Visit date',true,[/date/,/day/]],['customer','Client / site name',true,[/customer|client/,/site|apartment|society/,/^name$/]],['cleaner','Cleaner(s) assigned',true,[/cleaner/,/staff|team|assign|worker/]],['time','Time / slot',false,[/time|slot/]],['shift','Shift (Morning / Evening / Full day)',false,[/shift/]],['note','Instructions / note',false,[/note|remark|instruction|comment/]],['status','Status',false,[/status/]]],
+  cust:[['name','Client name',true,[/customer|client/,/site|apartment|society/,/name/]],['panels','Panel count',false,[/panel/]],['address','Address',false,[/address/]],['area','Area / locality',false,[/area|locality|zone/,/city/]],['map','Google Maps link (needed for routes & km)',false,[/map|location|pin/,/link/]],['contact','Contact person',false,[/contact.*(person|name)/,/person/]],['phone','Contact phone (used for “Open chat”)',false,[/phone|mobile|whatsapp/,/contact.*no|number/]]],
   clean:[['name','Cleaner name',true,[/cleaner/,/name/]],['phone','Cleaner phone',false,[/phone|mobile|whatsapp/,/number/]]]
 };
 async function renderSet(){
