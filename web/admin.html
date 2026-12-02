@@ -400,7 +400,7 @@ function drawDay(){
 }
 function allPhotos(g){ const a=[]; g.visits.forEach(v=>v.photos.forEach(p=>a.push(Object.assign({cleaner:v.cleaner,visitId:v.visitId},p)))); a.sort((x,y)=>(x.k===y.k?0:x.k==='Before'?-1:1)||String(x.at).localeCompare(String(y.at))); return a; }
 function captionFor(g){
-  return String(DAY.caption||'').replace(/\{customer\}/g,g.customer).replace(/\{date\}/g,DAY.pretty).replace(/\{business\}/g,DAY.business||'');
+  return String(DAY.caption||'').replace(/\{customer\}/g,g.customer).replace(/\{date\}/g,DAY.date.split('-').reverse().join('/')).replace(/\{business\}/g,DAY.business||'');
 }
 async function drawGroup(g, body){
   const k=gkey(g);
