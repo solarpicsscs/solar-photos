@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Photo Admin">
+<meta name="robots" content="noindex,nofollow">
+<title>Cleaning Photos – Admin</title>
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" href="icon-admin-192.png">
+<link rel="apple-touch-icon" href="icon-admin-192.png">
+<style>
+:root{
+  --bg:#F4F6FA; --card:#FFFFFF; --ink:#0F1B2D; --muted:#5B6B80; --line:#E3E8EF;
+  --brand:#0F2A44; --sun:#F5A623; --sunSoft:#FFF4DE; --ok:#14935B; --okSoft:#E3F6EC;
+  --info:#2563EB; --infoSoft:#E6EEFF; --bad:#D93838; --badSoft:#FDE8E8; --warn:#B7791F; --warnSoft:#FFF5E0;
+  --wa:#1FAF54; --r:16px; --shadow:0 1px 2px rgba(15,27,45,.06),0 4px 14px rgba(15,27,45,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B1320; --card:#142033; --ink:#EAF0F7; --muted:#9AA9BC; --line:#22324A; --brand:#0B1A2C;
+    --sunSoft:#3A2C10; --okSoft:#0F3325; --infoSoft:#16284D; --badSoft:#3D1717; --warnSoft:#3A2A10; --shadow:0 1px 2px rgba(0,0,0,.3); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+.hidden{display:none!important}
+.wrap{max-width:860px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+header .row{display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+header small{opacity:.7;font-size:12px}
+.ib{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none;color:#fff}
+.ib svg{width:20px;height:20px}
+main{padding:12px 14px calc(env(safe-area-inset-bottom) + 90px)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--ink)}
+nav button.on svg{color:var(--sun)}
+nav .nb{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;font-weight:800}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin:10px 0;overflow:hidden}
+.pad{padding:14px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar input[type=date]{flex:1;min-width:150px}
+.inp,select.inp{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px}
+textarea.inp{min-height:90px;resize:vertical}
+.inp:focus{outline:none;border-color:var(--sun)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;padding:0 14px;white-space:nowrap}
+.btn svg{width:19px;height:19px}
+a.btn{text-decoration:none;color:inherit}
+.b-sun{background:var(--sun);color:#1b1300}
+.b-dark{background:var(--brand);color:#fff}
+.b-wa{background:var(--wa);color:#fff}
+.b-ghost{background:var(--line)}
+.b-red{background:var(--badSoft);color:var(--bad)}
+.btn:disabled{opacity:.5}
+.btn.wide{width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.stat{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:13.5px}
+.chip.on{background:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){ .chip.on{background:var(--sun);color:#1b1300} }
+.gh{display:flex;align-items:center;gap:12px;padding:14px;width:100%;text-align:left}
+.gh .tt{flex:1;min-width:0}
+.gh .tt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .tt small{color:var(--muted)}
+.st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.s-none{background:var(--line);color:var(--muted)}
+.s-draft{background:var(--warnSoft);color:var(--warn)}
+.s-ready{background:var(--infoSoft);color:var(--info)}
+.s-sent{background:var(--okSoft);color:var(--ok)}
+.s-bad{background:var(--badSoft);color:var(--bad)}
+.gb{border-top:1px solid var(--line);padding:14px}
+.vrow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 10px;padding:10px 12px;background:var(--bg);border-radius:12px}
+.vrow b{font-weight:700}
+.vrow .nt{flex-basis:100%;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .k{position:absolute;left:5px;top:5px;font-size:10px;font-weight:800;letter-spacing:.05em;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:6px}
+.ph .k.a{background:var(--ok)}
+.ph .ck{position:absolute;right:5px;bottom:5px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff}
+.ph.sel .ck{background:var(--sun);border-color:var(--sun);color:#1b1300}
+.ph:not(.sel) img{opacity:.45}
+.ph .ck svg{width:15px;height:15px}
+.ph .tm{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:6px}
+.ph .tm.w{background:var(--bad)}
+.chk{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.chk.ok{background:var(--okSoft);color:var(--ok)}.chk.far{background:var(--badSoft);color:var(--bad)}.chk.na{background:var(--line);color:var(--muted)}
+.lb .lbdel{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:auto;width:auto;height:44px;border-radius:22px;padding:0 16px;background:rgba(217,56,56,.9);color:#fff;font-size:14px;font-weight:700}
+.lb .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;color:#fff;font-weight:600;font-size:14px;padding:0 16px}
+.selbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.selbar button{padding:6px 10px;border-radius:999px;background:var(--line);font-weight:600}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions .full{grid-column:1/-1}
+.mute{color:var(--muted)}
+.banner{padding:12px 14px;border-radius:12px;background:var(--warnSoft);color:var(--warn);font-weight:600;font-size:14px;margin:10px 0}
+.banner.bad{background:var(--badSoft);color:var(--bad)}
+.banner.ok{background:var(--okSoft);color:var(--ok)}
+.banner.info{background:var(--infoSoft);color:var(--info)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+h2{font-size:17px;margin:16px 4px 6px}
+h3{font-size:15px;margin:0 0 10px}
+.f{margin:10px 0}
+.f label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+.f label i{font-style:normal;color:var(--muted);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){ .two{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,1fr)} }
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.switch input{appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:23px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tblw{overflow-x:auto}
+.cl{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:14px;border-bottom:1px solid var(--line)}
+.cl:last-child{border-bottom:0}
+.cl .tt{flex:1 1 220px;min-width:0}
+.cl .tt b{display:block}
+.cl .tt small{color:var(--muted)}
+.cl .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--sun)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;align-items:center;justify-content:center}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px}
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.55);z-index:55;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.sheet .row{display:flex;gap:10px;margin-top:14px}
+.sheet .row .btn{flex:1}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:60;background:#111c2c;color:#fff;border-radius:14px;padding:13px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center;transform:translateY(30px);opacity:0;pointer-events:none;transition:.25s;max-width:620px;margin:0 auto}
+#toast.show{transform:none;opacity:1;pointer-events:auto}
+#toast.bad{background:var(--bad)}
+#toast.ok{background:var(--ok)}
+#toast button{color:var(--sun);font-weight:800}
+.spin{width:18px;height:18px;border:3px solid rgba(0,0,0,.12);border-top-color:var(--sun);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
+.spin.w{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{min-height:60vh;display:grid;place-items:center;text-align:center;padding:20px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 18px}
+.pulse{animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(31,175,84,.18)}}
+code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <h1 style="margin:0 0 6px">Cleaning Photos – Admin</h1>
+  <p class="mute">Enter the admin key shown when you ran <b>setup</b> in Apps Script. It is saved on this phone only.</p>
+  <input class="inp" id="keyIn" placeholder="Admin key" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="btn b-sun wide" id="keyBtn" style="margin-top:12px">Open</button>
+  <p class="mute" id="keyErr" style="color:var(--bad)"></p>
+</div>
+
+<div id="app" class="hidden">
+  <header><div class="row wrap"><div style="flex:1"><h1 id="hTitle">Today</h1><small id="hSub"></small></div>
+    <button class="ib" id="hRefresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></header>
+  <main class="wrap">
+    <section id="tab-day"></section>
+    <section id="tab-un" class="hidden"></section>
+    <section id="tab-cl" class="hidden"></section>
+    <section id="tab-money" class="hidden"></section>
+    <section id="tab-set" class="hidden"></section>
+  </main>
+  <nav>
+    <button data-tab="day" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Day</button>
+    <button data-tab="un"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Unmatched<span class="nb hidden" id="unBadge"></span></button>
+    <button data-tab="cl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.7"/></svg>Cleaners</button>
+    <button data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12M6 9h12M6 4c5 0 7 2 7 5s-2 5-7 5l8 6"/></svg>Money</button>
+    <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
+</div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+'use strict';
+const {api, sleep, b64ToBlob, esc, ymdLocal, addDays, pretty, toast} = window.SC;
+const $ = id=>document.getElementById(id);
+let KEY = localStorage.getItem('sa_key')||'';
+const call=(a,p,o)=>api(a,p,{key:KEY},o);
+let PING=null, CFG=null, TAB='day';
+const thumbCache=new Map();  // fileId -> dataURL
+const IC={
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12l5 5 9-10"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  chev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>'
+};
+
+/* ---------------- generic UI ---------------- */
+function modal(html){ const m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="sheet">'+html+'</div>'; document.body.appendChild(m); m.onclick=e=>{ if(e.target===m) m.remove(); }; return {el:m, close:()=>m.remove()}; }
+function confirmBox(title, sub, okText, danger){
+  return new Promise(res=>{ const m=modal('<h3>'+esc(title)+'</h3>'+(sub?'<p class="mute">'+esc(sub)+'</p>':'')+'<div class="row"><button class="btn b-ghost" data-a="n">Cancel</button><button class="btn '+(danger?'b-red':'b-sun')+'" data-a="y">'+esc(okText||'OK')+'</button></div>');
+    m.el.querySelector('[data-a=n]').onclick=()=>{m.close();res(false);}; m.el.querySelector('[data-a=y]').onclick=()=>{m.close();res(true);}; });
+}
+function loading(el,msg){ el.innerHTML='<div class="center" style="min-height:30vh"><div><span class="spin"></span><p class="mute">'+esc(msg||'Loading…')+'</p></div></div>'; }
+async function copyText(s){
+  try{ await navigator.clipboard.writeText(s); return true; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(x){} ta.remove(); return ok; }
+}
+function waPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.length===11&&d[0]==='0') d=d.slice(1); if(d.length===10) d='91'+d; return d.length>=11?d:''; }
+function fmtMoney(n){ return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}); }
+async function loadThumbs(ids){
+  const need=ids.filter(id=>id && !thumbCache.has(id));
+  for(let i=0;i<need.length;i+=20){
+    const res=await call('ad_files',{ids:need.slice(i,i+20)});
+    Object.keys(res).forEach(k=>thumbCache.set(k, res[k]?'data:image/jpeg;base64,'+res[k]:''));
+  }
+}
+function photoTime(p){
+  if(p.ct) return new Date(Number(p.ct)).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true});
+  const m=String(p.at||'').match(/ (\d{2}):(\d{2})/); if(!m) return '';
+  const h=+m[1]; return ((h+11)%12+1)+':'+m[2]+' '+(h<12?'am':'pm');
+}
+function photoDay(p){ return p.ct? new Date(Number(p.ct)).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short'}) : ''; }
+function fmtDist(m){ return m>=1000? (Math.round(m/100)/10)+' km' : m+' m'; }
+function photoNote(p){
+  const parts=[p.k, 'taken '+photoTime(p)+(p.old?' on '+photoDay(p):''), p.src==='gal'?'from gallery':'camera'];
+  if(p.dm!==null && p.dm!==undefined) parts.push(fmtDist(p.dm)+' from site');
+  else if(p.ac===null || p.ac===undefined) parts.push('no GPS');
+  return parts.join(' · ');
+}
+function checkBadge(c){
+  if(!c) return '';
+  const oldB=c.old?' <span class="chk far">⚠ '+c.old+' old gallery photo'+(c.old>1?'s':'')+'</span>':'';
+  if(c.status==='ok') return '<span class="chk ok">📍 At site</span>'+oldB;
+  if(c.status==='far') return '<span class="chk far">⚠ '+fmtDist(c.dist)+' from site</span>'+oldB;
+  if(c.status==='nogps') return '<span class="chk na">📍 No GPS</span>'+oldB;
+  if(c.status==='noloc') return '<span class="chk na">📍 Client map link missing</span>'+oldB;
+  return oldB;
+}
+function lightbox(fileId, caption, onDelete){
+  const m=document.createElement('div'); m.className='lb'; m.innerHTML='<span class="spin w"></span><button aria-label="close">×</button>'+(onDelete?'<button class="lbdel">🗑 Delete photo</button>':'')+(caption?'<div class="cap"></div>':''); document.body.appendChild(m);
+  if(caption) m.querySelector('.cap').textContent=caption;
+  if(onDelete) m.querySelector('.lbdel').onclick=async()=>{ if(await confirmBox('Delete this photo?','It moves to the Drive bin of the photos account (recoverable for 30 days).','Delete',true)){ m.remove(); onDelete(); } };
+  m.querySelector('button').onclick=()=>m.remove(); m.onclick=e=>{ if(e.target===m) m.remove(); };
+  call('ad_files',{ids:[fileId]}).then(r=>{ if(!document.body.contains(m)) return; const b=r[fileId]; if(!b){ m.remove(); return toast('Could not load photo',{type:'bad'}); }
+    const img=new Image(); img.src='data:image/jpeg;base64,'+b; m.querySelector('.spin').replaceWith(img); }).catch(e=>{ m.remove(); toast(e.message,{type:'bad'}); });
+}
+
+/* ---------------- login ---------------- */
+async function start(){
+  if(!KEY){ $('login').classList.remove('hidden'); return; }
+  $('app').classList.remove('hidden');
+  loading($('tab-day'),'Connecting…');
+  try{ PING=await call('ad_ping',{}); CFG=PING.config; }
+  catch(e){
+    if(e.code==='BADKEY'){ localStorage.removeItem('sa_key'); KEY=''; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('keyErr').textContent=e.message; return; }
+    $('tab-day').innerHTML='<div class="banner bad">'+esc(e.message)+'</div><button class="btn b-sun" onclick="location.reload()">Retry</button>'; return;
+  }
+  if(!CFG.solarOpsId || !CFG.schedTab){ showTab('set'); toast('First connect SolarOps in Settings'); }
+  else showTab('day');
+  refreshUnBadge();
+}
+$('keyBtn').onclick=async()=>{
+  const k=$('keyIn').value.trim().toUpperCase(); if(!k) return;
+  $('keyBtn').disabled=true; $('keyErr').textContent='';
+  try{ KEY=k; await call('ad_ping',{}); localStorage.setItem('sa_key',k); $('login').classList.add('hidden'); start(); }
+  catch(e){ KEY=''; $('keyErr').textContent=e.message; }
+  finally{ $('keyBtn').disabled=false; }
+};
+$('keyIn').onkeydown=e=>{ if(e.key==='Enter') $('keyBtn').click(); };
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(tb){
+  TAB=tb;
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));
+  ['day','un','cl','money','set'].forEach(x=>$('tab-'+x).classList.toggle('hidden',x!==tb));
+  const titles={day:'Day',un:'Unmatched uploads',cl:'Cleaners',money:'Money, panels & km',set:'Settings'};
+  $('hTitle').textContent=titles[tb]; $('hSub').textContent=tb==='day'?'':(PING?PING.account:'');
+  window.scrollTo(0,0);
+  ({day:renderDay,un:renderUn,cl:renderCl,money:renderMoney,set:renderSet})[tb]();
+}
+$('hRefresh').onclick=()=>{ if(TAB==='day') loadDay(true); else showTab(TAB); };
+
+/* =========================================================
+ * DAY
+ * ========================================================= */
+let DAY=null, DATE=null, FILTER='all';
+const OPEN=new Set(); const SEL=new Map(); const PREP=new Map();
+function renderDay(){
+  if(!DATE) DATE=(PING&&PING.today)||ymdLocal();
+  const el=$('tab-day');
+  el.innerHTML='<div class="toolbar"><button class="btn b-ghost" id="dPrev">‹</button><input class="inp" type="date" id="dDate" value="'+DATE+'"><button class="btn b-ghost" id="dNext">›</button><button class="btn b-ghost" id="dToday">Today</button><a class="btn b-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps" title="Cleaners who share their location with you appear in Google Maps">📍 Live map</a></div>'+
+    '<div class="stats" id="dStats"></div><div id="dTravel"></div><div class="chips" id="dFilt"></div><div id="dList"></div>';
+  $('dPrev').onclick=()=>{ DATE=addDays(DATE,-1); $('dDate').value=DATE; loadDay(); };
+  $('dNext').onclick=()=>{ DATE=addDays(DATE,1); $('dDate').value=DATE; loadDay(); };
+  $('dToday').onclick=()=>{ DATE=(PING&&PING.today)||ymdLocal(); $('dDate').value=DATE; loadDay(); };
+  $('dDate').onchange=e=>{ if(e.target.value){ DATE=e.target.value; loadDay(); } };
+  loadDay();
+}
+async function loadDay(fresh){
+  const list=$('dList'); if(!list) return;
+  loading(list);
+  const want=DATE;
+  try{
+    const d=await call('ad_day',{date:want,fresh:!!fresh});
+    if(want!==DATE) return;
+    DAY=d; PREP.clear(); loadTravel(want);
+    $('hSub').textContent=d.pretty;
+    drawDay();
+  }catch(e){ list.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; }
+}
+async function loadTravel(date){
+  const box=$('dTravel'); if(!box) return;
+  box.innerHTML='';
+  let tr=[], rides=[], err='';
+  await Promise.all([
+    call('ad_travel',{from:date,to:date}).then(x=>tr=x).catch(e=>err=e.message),
+    call('ad_rides',{date}).then(x=>rides=x).catch(()=>{})
+  ]);
+  if(DATE!==date) return;
+  if(err){ box.innerHTML='<div class="banner bad">Km: '+esc(err)+'</div>'; return; }
+  if(!tr.length && !rides.length) return;
+  const roleTxt=t=>t.role==='driver'?'drove, picked up '+t.riders.join(', '):t.role==='rider'?'rode with '+t.driver:'own vehicle';
+  let h='<div class="card pad"><h3 style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Travel today <span class="mute" style="font-weight:500;font-size:12.5px">· road km, sites actually submitted</span></span>'+
+    (rides.length?'<button class="btn b-ghost" id="ridesBtn" style="min-height:36px;font-size:13px">🛵 Who drives?</button>':'')+'</h3>';
+  if(!tr.length) h+='<p class="mute" style="margin:4px 0">No submitted sites yet today.</p>';
+  h+=tr.map(x=>'<div class="vrow" style="margin:6px 0"><span><b>'+esc(x.cleaner)+'</b></span><span><b>'+(x.approx?'≈ ':'')+x.km+' km</b> <span class="mute">paid</span></span>'+
+      (x.pkm?'<span class="mute">+ '+x.pkm+' km as passenger</span>':'')+
+      '<span class="nt">'+x.trips.map(t=>esc(t.label)+': '+esc(roleTxt(t))+' · '+(t.role==='rider'?t.pkm+' km passenger':t.km+' km')).join('<br>')+'</span>'+
+      (x.homeMissing&&x.trips.some(t=>t.role!=='rider')?'<span class="nt" style="color:var(--warn)">Home location not set – km counts between sites only (Cleaners tab → Home).</span>':'')+
+      (x.missing.length?'<span class="nt" style="color:var(--warn)">No map link for: '+esc(x.missing.join(', '))+'</span>':'')+
+      (x.warnings||[]).map(w=>{ const p=w.split('|'); return '<span class="nt" style="color:var(--warn)">'+esc(p[0]==='noVehicle'?p[1]+': no vehicle and nobody to ride with':p[0]==='offRoute'?p[1]+': '+p.slice(2).join('|')+' not on driver’s route':p[0]==='riderNoHome'?'Home not set – pick-up not counted':'')+'</span>'; }).join('')+'</div>').join('');
+  h+='</div>';
+  box.innerHTML=h;
+  const rb=$('ridesBtn'); if(rb) rb.onclick=()=>ridesModal(date, rides);
+}
+function ridesModal(date, rides){
+  const desc=r=>r.trips.map(t=>t.label+': '+(t.role==='driver'?'drives '+t.riders.join(', '):t.role==='rider'?'rides with '+t.driver:'own vehicle')).join(' · ');
+  const m=modal('<h3>Who drives on '+esc(pretty(date))+'?</h3><p class="mute">Auto = cleaners without a vehicle ride with a partner who has one. Change it here for today only.</p>'+
+    rides.map((r,i)=>'<div class="f"><label>'+esc(r.cleaner)+' <i>'+(r.vehicle?'🛵 has vehicle':'no vehicle')+' · now: '+esc(desc(r))+'</i></label>'+
+      '<select class="inp" data-i="'+i+'"><option value="">Auto</option><option value="OWN"'+(r.setting==='OWN'?' selected':'')+'>Own vehicle (travels alone)</option>'+
+      r.partners.map(p=>'<option value="'+esc(p)+'"'+(r.setting.toLowerCase()===p.toLowerCase()?' selected':'')+'>Rides with '+esc(p)+'</option>').join('')+'</select></div>').join('')+
+    '<div class="row"><button class="btn b-ghost" data-a="n">Close</button><button class="btn b-sun" data-a="y">Save</button></div>');
+  m.el.querySelector('[data-a=n]').onclick=()=>m.close();
+  m.el.querySelector('[data-a=y]').onclick=async(ev)=>{
+    ev.target.disabled=true; ev.target.innerHTML='<span class="spin"></span>';
+    try{
+      for(const sel of m.el.querySelectorAll('select[data-i]')){
+        const r=rides[+sel.dataset.i]; if(sel.value!==(r.setting||'')) await call('ad_setRide',{date,cleaner:r.cleaner,value:sel.value});
+      }
+      m.close(); toast('Saved for '+pretty(date),{type:'ok'}); loadTravel(date);
+    }catch(e){ toast(e.message,{type:'bad'}); ev.target.disabled=false; ev.target.textContent='Save'; }
+  };
+}
+function gStatus(g){
+  const v=g.visits;
+  if(!v.length) return {k:'none',t:'Not received',c:'s-none'};
+  if(v.every(x=>x.status==='Sent')) return {k:'sent',t:'Sent ✓',c:'s-sent'};
+  if(v.every(x=>x.notCleaned && x.status!=='Draft')) return {k:'bad',t:'Not cleaned',c:'s-bad'};
+  if(v.some(x=>x.status==='Submitted')) return {k:'ready',t:'Ready to send',c:'s-ready'};
+  return {k:'draft',t:'Uploading / not submitted',c:'s-draft'};
+}
+function gkey(g){ return g.customer.toLowerCase(); }
+function drawDay(){
+  const gs=DAY.groups;
+  const cnt={all:gs.length,none:0,ready:0,draft:0,sent:0,bad:0};
+  gs.forEach(g=>cnt[gStatus(g).k]++);
+  $('dStats').innerHTML=[['Planned',gs.filter(g=>g.scheduled).length],['Ready',cnt.ready],['Sent',cnt.sent],['Waiting',cnt.none+cnt.draft]].map(([a,b])=>'<div class="stat"><b>'+b+'</b><small>'+a+'</small></div>').join('');
+  $('dFilt').innerHTML=[['all','All'],['ready','Ready to send'],['none','Not received'],['draft','Uploading'],['sent','Sent'],['bad','Not cleaned']].map(([k,l])=>'<button class="chip'+(FILTER===k?' on':'')+'" data-f="'+k+'">'+l+' · '+cnt[k]+'</button>').join('');
+  $('dFilt').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ FILTER=b.dataset.f; drawDay(); });
+  const list=$('dList');
+  let html='';
+  if(DAY.schedError) html+='<div class="banner bad">SolarOps: '+esc(DAY.schedError)+'</div>';
+  const order={ready:0,draft:1,none:2,bad:3,sent:4};
+  const shown=gs.filter(g=>FILTER==='all'||gStatus(g).k===FILTER).sort((a,b)=>order[gStatus(a).k]-order[gStatus(b).k]);
+  if(!shown.length) html+='<div class="empty">Nothing here for this day.</div>';
+  list.innerHTML=html;
+  shown.forEach(g=>{
+    const s=gStatus(g), k=gkey(g);
+    const photos=g.visits.reduce((n,v)=>n+v.photos.length,0);
+    const planned=g.sched?g.sched.cleaners.join(', '):'';
+    const done=g.visits.map(v=>v.cleaner).join(', ');
+    const sub=[g.sched&&g.sched.time, planned?('Planned: '+planned):'Not in schedule', done&&done!==planned?('Uploaded by: '+done):'', photos?photos+' photos':''].filter(Boolean).join(' · ');
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML='<button class="gh"><div class="tt"><b>'+esc(g.customer)+(g.visits.some(v=>v.unmatched)?' <span class="st s-bad">unmatched</span>':'')+'</b><small>'+esc(sub)+'</small></div><span class="st '+s.c+'">'+s.t+'</span></button><div class="gb hidden"></div>';
+    list.appendChild(card);
+    const body=card.querySelector('.gb');
+    card.querySelector('.gh').onclick=()=>{ if(OPEN.has(k)){ OPEN.delete(k); body.classList.add('hidden'); } else { OPEN.add(k); body.classList.remove('hidden'); drawGroup(g,body); } };
+    if(OPEN.has(k)){ body.classList.remove('hidden'); drawGroup(g,body); }
+  });
+}
+function allPhotos(g){ const a=[]; g.visits.forEach(v=>v.photos.forEach(p=>a.push(Object.assign({cleaner:v.cleaner,visitId:v.visitId},p)))); a.sort((x,y)=>(x.k===y.k?0:x.k==='Before'?-1:1)||String(x.at).localeCompare(String(y.at))); return a; }
+function captionFor(g){
+  return String(DAY.caption||'').replace(/\{customer\}/g,g.customer).replace(/\{date\}/g,DAY.date.split('-').reverse().join('/')).replace(/\{business\}/g,DAY.business||'');
+}
+async function drawGroup(g, body){
+  const k=gkey(g);
+  if(!g.visits.length){
+    body.innerHTML='<p class="mute">No upload yet from '+esc(g.sched?g.sched.cleaners.join(', '):'the cleaner')+'.</p>'+(g.sched&&g.sched.note?'<p class="mute">Note: '+esc(g.sched.note)+'</p>':'');
+    return;
+  }
+  const photos=allPhotos(g);
+  if(!SEL.has(k)) SEL.set(k,new Set(photos.map(p=>p.id)));
+  const sel=SEL.get(k);
+  Array.from(sel).forEach(id=>{ if(!photos.some(p=>p.id===id)) sel.delete(id); }); // drop deleted photos
+  let h='';
+  g.visits.forEach(v=>{
+    h+='<div class="vrow"><span><b>'+esc(v.cleaner)+'</b></span>'+
+      (v.notCleaned?'<span class="st s-bad">Could not clean</span>':'<span>Panels: <b>'+(v.panels===''?'—':esc(v.panels))+'</b>'+(g.sched&&g.sched.panels?' <span class="mute">(usual '+esc(g.sched.panels)+')</span>':'')+'</span>')+
+      '<span>Money: <b>'+(v.amount?fmtMoney(v.amount)+' '+esc(v.payMode):'—')+'</b></span>'+
+      checkBadge(v.check)+
+      '<span class="mute">'+esc(v.status==='Draft'?'Not submitted yet':v.status==='Sent'?('Sent '+(v.sentAt||'').slice(11,16)):('Submitted '+(v.updatedAt||'').slice(11,16)))+'</span>'+
+      (v.unmatched?'<span class="nt">Typed by cleaner as “'+esc(v.typedName)+'” — assign it in the Unmatched tab.</span>':'')+
+      (v.note?'<span class="nt">Note: '+esc(v.note)+'</span>':'')+
+      '<span class="nt" style="text-align:right"><button class="btn b-red" style="min-height:34px;padding:0 12px;font-size:13px" data-delv="'+esc(v.visitId)+'">🗑 Delete entry</button></span></div>';
+  });
+  if(photos.length){
+    h+='<div class="selbar"><span class="mute" id="sc-'+cssId(k)+'"></span><button data-s="all">All</button><button data-s="Before">Before</button><button data-s="After">After</button><button data-s="none">None</button></div>';
+    h+='<div class="grid">'+photos.map(p=>'<div class="ph'+(sel.has(p.id)?' sel':'')+'" data-p="'+esc(p.id)+'"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span><span class="tm'+((p.old||(p.dm!==null&&p.dm!==undefined&&p.dm>Math.max(300,(p.ac||0)+100)))?' w':'')+'">'+esc(p.old?photoDay(p)+' '+photoTime(p):photoTime(p))+'</span><button class="ck" data-ck="'+esc(p.id)+'">'+IC.ok+'</button></div>').join('')+'</div>';
+    h+='<div class="f"><label>WhatsApp caption</label><textarea class="inp cap">'+esc(captionFor(g))+'</textarea></div>';
+    const phone=g.sched&&waPhone(g.sched.phone);
+    h+='<div class="actions"><button class="btn b-wa full share">'+IC.wa+'<span class="shareTxt"></span></button>'+
+       '<button class="btn b-ghost copy">'+IC.copy+'Copy caption</button>'+
+       (phone?'<a class="btn b-ghost" target="_blank" rel="noopener" href="https://wa.me/'+phone+'">'+IC.chat+'Open chat</a>':'<span></span>')+
+       '<button class="btn '+(gStatus(g).k==='sent'?'b-red':'b-ghost')+' full mark">'+(gStatus(g).k==='sent'?'Undo “sent”':'Mark as sent (without sharing)')+'</button></div>';
+  } else {
+    h+='<div class="actions"><button class="btn '+(gStatus(g).k==='sent'?'b-red':'b-ghost')+' full mark">'+(gStatus(g).k==='sent'?'Undo “done”':'Mark as done')+'</button></div>';
+  }
+  body.innerHTML=h;
+  const upd=()=>{
+    body.querySelectorAll('.ph').forEach(el=>el.classList.toggle('sel',sel.has(el.dataset.p)));
+    const c=body.querySelector('[id^=sc-]'); if(c) c.textContent=sel.size+' of '+photos.length+' selected';
+    const st=body.querySelector('.shareTxt');
+    if(st){ const pr=PREP.get(k), stp=shareStep(pr); st.textContent= stp ? stp.label : (sel.size?'Prepare '+sel.size+' photo'+(sel.size>1?'s':'')+' to share':'Select photos'); body.querySelector('.share').classList.toggle('pulse',!!stp); body.querySelector('.share').disabled=!sel.size && !stp; }
+  };
+  const invalidate=()=>{ PREP.delete(k); upd(); };
+  body.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=b.dataset.ck; sel.has(id)?sel.delete(id):sel.add(id); invalidate(); });
+  body.querySelectorAll('.ph img').forEach(img=>img.onclick=()=>{ const p=photos.find(x=>x.id===img.parentNode.dataset.p); if(p) lightbox(p.f, photoNote(p)+' · '+p.cleaner, async()=>{ try{ await call('ad_deletePhoto',{visitId:p.visitId,photoId:p.id}); toast('Photo deleted',{type:'ok'}); loadDay(); }catch(e){ toast(e.message,{type:'bad'}); } }); });
+  body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const m=b.dataset.s; sel.clear(); photos.forEach(p=>{ if(m==='all'||p.k===m) sel.add(p.id); }); invalidate(); });
+  const cap=body.querySelector('.cap'); if(cap) cap.oninput=()=>{ const pr=PREP.get(k); if(pr) pr.caption=cap.value; };
+  const cp=body.querySelector('.copy'); if(cp) cp.onclick=async()=>{ toast(await copyText(cap.value)?'Caption copied':'Copy failed',{type:'ok'}); };
+  const sh=body.querySelector('.share'); if(sh) sh.onclick=()=>shareGroup(g, photos, sel, cap, upd, sh);
+  body.querySelectorAll('[data-delv]').forEach(b=>b.onclick=()=>{ const v=g.visits.find(x=>x.visitId===b.dataset.delv); if(v) deleteEntry(v, g.customer); });
+  const mk=body.querySelector('.mark'); if(mk) mk.onclick=()=>markGroup(g, gStatus(g).k!=='sent');
+  upd();
+  // thumbnails
+  try{ await loadThumbs(photos.map(p=>p.t)); }catch(e){ toast(e.message,{type:'bad'}); }
+  body.querySelectorAll('img[data-t]').forEach(img=>{ const u=thumbCache.get(img.dataset.t); if(u) img.src=u; });
+}
+function cssId(s){ return s.replace(/[^a-z0-9]/gi,'_'); }
+function safeFile(s){ return String(s).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'site'; }
+
+/* WhatsApp sharing
+   - Photos are shared WITHOUT text: WhatsApp (some versions / Windows app) copies a shared
+     text onto every photo. The caption is sent once, as its own step, so it never repeats.
+   - Chrome accepts only up to 10 files per share; bigger sets go in parts of up to 10.
+   - Every share must run straight from a tap (browser rule), so each part is its own tap. */
+const SHARE_MAX=10;
+function shareStep(pr){
+  if(!pr||!pr.ready) return null;
+  if(pr.next<pr.batches.length){
+    const b=pr.batches[pr.next], from=pr.batches.slice(0,pr.next).reduce((a,x)=>a+x.length,0)+1, to=from+b.length-1;
+    return {kind:'photos', label: pr.batches.length>1 ? 'Share photos '+from+'–'+to+' of '+pr.files.length+' on WhatsApp' : 'Share '+pr.files.length+' photo'+(pr.files.length>1?'s':'')+' on WhatsApp'};
+  }
+  if(!pr.captionSent) return {kind:'caption', label:'Last step: send caption on WhatsApp'};
+  return null;
+}
+function makeBatches(files,size){ const out=[]; for(let i=0;i<files.length;i+=size) out.push(files.slice(i,i+size)); return out; }
+async function shareGroup(g, photos, sel, cap, upd, btn){
+  const k=gkey(g); const pr=PREP.get(k);
+  const step=shareStep(pr);
+  if(step){
+    // runs straight from the tap: no waiting before share()
+    if(step.kind==='photos'){
+      const batch=pr.batches[pr.next];
+      if(!(navigator.canShare && navigator.canShare({files:batch}))){
+        batch.forEach((f,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); },i*350));
+        pr.next++; upd();
+        return toast('This browser cannot share files – photos downloaded instead.',{ms:6000});
+      }
+      try{
+        await navigator.share({files:batch});
+        pr.next++;
+        if(pr.next>=pr.batches.length) toast('Photos shared ✓ – now tap “Send caption” and choose the same chat',{type:'ok',ms:6000});
+        upd();
+      }catch(e){
+        if(e.name==='AbortError') return;          // share menu closed – nothing sent, tap again
+        if(e.name==='NotAllowedError' && batch.length>3){
+          // this phone/PC allows fewer files at once: split the rest smaller and continue
+          const done=pr.batches.slice(0,pr.next).flat(), rest=pr.batches.slice(pr.next).flat();
+          pr.batches=makeBatches(done,SHARE_MAX).concat(makeBatches(rest,Math.max(3,Math.floor(batch.length/2))));
+          pr.next=makeBatches(done,SHARE_MAX).length; upd();
+          return toast('Too many photos for one share on this device – split into smaller parts. Tap Share again.',{ms:6000});
+        }
+        toast(e.name==='NotAllowedError'?'Sharing was blocked – tap the button again.':e.message,{type:'bad'});
+      }
+      return;
+    }
+    // caption: text only, once
+    const caption=cap.value;
+    try{ await navigator.share({text:caption}); }
+    catch(e){ if(e.name==='AbortError') return; copyText(caption); toast('Caption copied – paste it in the chat',{ms:6000}); }
+    pr.captionSent=true; PREP.delete(k);
+    await markGroup(g,true,true);
+    return;
+  }
+  // step 1: prepare files
+  const chosen=photos.filter(p=>sel.has(p.id));
+  if(!chosen.length) return;
+  btn.disabled=true; btn.querySelector('.shareTxt').innerHTML='<span class="spin w"></span> Preparing '+chosen.length+' photos…';
+  try{
+    const files=[]; const name=safeFile(g.customer)+'_'+DAY.date;
+    let nb=0, na=0;
+    for(let i=0;i<chosen.length;i+=6){
+      const part=chosen.slice(i,i+6);
+      const r=await call('ad_files',{ids:part.map(p=>p.f)},{timeout:120000});
+      part.forEach(p=>{
+        const b=r[p.f]; if(!b) return;
+        const n = p.k==='Before' ? ++nb : ++na;
+        files.push(new File([b64ToBlob(b)], name+'_'+p.k+'_'+n+'.jpg', {type:'image/jpeg'}));
+      });
+    }
+    if(!files.length) throw new Error('Could not load photos');
+    if(files.length<chosen.length) toast((chosen.length-files.length)+' photo(s) could not be loaded',{type:'bad'});
+    PREP.set(k,{ready:true, files, batches:makeBatches(files,SHARE_MAX), next:0, captionSent:false});
+  }catch(e){ toast(e.message,{type:'bad'}); }
+  finally{ btn.disabled=false; upd(); }
+}
+
+async function deleteEntry(v, site, after){
+  if(!await confirmBox('Delete '+v.cleaner+'’s entry for '+site+'?','Its photos, panels, money and note will be removed everywhere (km and money too). Photos go to the Drive bin for 30 days. You can undo right after.','Delete',true)) return;
+  try{
+    await call('ad_deleteEntry',{visitId:v.visitId});
+    toast('Entry deleted',{action:'Undo',ms:8000,onAction:async()=>{ try{ await call('ad_restoreEntry',{visitId:v.visitId}); toast('Restored ✓',{type:'ok'}); after?after():loadDay(); }catch(e){ toast(e.message,{type:'bad'}); } }});
+    after?after():loadDay();
+  }catch(e){ toast(e.message,{type:'bad'}); }
+}
+async function markGroup(g, sent, afterShare){
+  const ids=g.visits.filter(v=>!v.unmatched).map(v=>v.visitId);
+  if(!ids.length) return toast('Assign the unmatched upload to a client first',{type:'bad'});
+  if(!sent && !await confirmBox('Undo “sent” for '+g.customer+'?','Cleaners will be able to edit this site again.','Undo',true)) return;
+  try{
+    await call('ad_markSent',{visitIds:ids,sent});
+    g.visits.forEach(v=>{ if(ids.indexOf(v.visitId)>=0){ v.status=sent?'Sent':(v.submittedAt?'Submitted':'Draft'); if(sent) v.sentAt=new Date().toTimeString().slice(0,5).padStart(16,' '); } });
+    drawDay();
+    if(sent) toast(afterShare?'Marked as sent ✓':'Marked as sent',{type:'ok',action:'Undo',ms:6000,onAction:async()=>{ await call('ad_markSent',{visitIds:ids,sent:false}); loadDay(); }});
+  }catch(e){ toast(e.message,{type:'bad'}); }
+}
+
+/* =========================================================
+ * UNMATCHED
+ * ========================================================= */
+let CUSTOMERS=null;
+async function refreshUnBadge(){
+  try{ const u=await call('ad_unmatched',{}); const b=$('unBadge'); b.textContent=u.length; b.classList.toggle('hidden',!u.length); return u; }catch(e){ return null; }
+}
+async function renderUn(){
+  const el=$('tab-un'); loading(el);
+  const u=await refreshUnBadge();
+  if(u===null){ el.innerHTML='<div class="banner bad">Could not load.</div>'; return; }
+  if(!u.length){ el.innerHTML='<div class="empty">✓ No unmatched uploads.<br><small>When a cleaner uses “Site not in list”, it appears here so you can link it to the right client.</small></div>'; return; }
+  try{ if(!CUSTOMERS) CUSTOMERS=await call('ad_customers',{}); }catch(e){ CUSTOMERS=[]; toast(e.message,{type:'bad'}); }
+  el.innerHTML='<datalist id="custList">'+CUSTOMERS.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>';
+  u.forEach(v=>{
+    const c=document.createElement('div'); c.className='card pad';
+    c.innerHTML='<b>“'+esc(v.typedName)+'”</b><div class="mute">'+esc(pretty(v.date))+' · by '+esc(v.cleaner)+' · '+v.photos.length+' photos'+(v.panels!==''?' · panels '+esc(v.panels):'')+(v.amount?' · '+fmtMoney(v.amount):'')+'</div>'+(v.note?'<div class="mute">Note: '+esc(v.note)+'</div>':'')+
+      '<div class="grid">'+v.photos.slice(0,6).map(p=>'<div class="ph sel"><img data-t="'+esc(p.t)+'" alt=""><span class="k'+(p.k==='After'?' a':'')+'">'+p.k.toUpperCase()+'</span><span class="tm">'+esc(photoTime(p))+'</span></div>').join('')+'</div>'+
+      '<div class="f"><label>Which client is this?</label><input class="inp" list="custList" placeholder="Start typing client name"></div><div class="actions"><button class="btn b-sun">Assign</button><button class="btn b-red" data-delu="1">🗑 Delete</button></div>';
+    el.appendChild(c);
+    const inp=c.querySelector('input'); const best=CUSTOMERS.find(x=>x.toLowerCase()===v.typedName.toLowerCase()); if(best) inp.value=best;
+    c.querySelector('[data-delu]').onclick=()=>deleteEntry(v, '“'+v.typedName+'”', ()=>{ renderUn(); });
+    c.querySelector('button.b-sun').onclick=async(ev)=>{
+      const name=inp.value.trim(); if(!name) return inp.focus();
+      if(CUSTOMERS.length && !CUSTOMERS.some(x=>x.toLowerCase()===name.toLowerCase())){
+        if(!await confirmBox('“'+name+'” is not in your SolarOps customer list.','Assign anyway?','Assign')) return;
+      }
+      ev.target.disabled=true;
+      try{ await call('ad_assign',{visitId:v.visitId,customer:name}); toast('Assigned to '+name,{type:'ok'}); c.remove(); refreshUnBadge(); }
+      catch(e){ toast(e.message,{type:'bad'}); ev.target.disabled=false; }
+    };
+  });
+  try{ await loadThumbs(u.flatMap(v=>v.photos.slice(0,6).map(p=>p.t))); }catch(e){}
+  el.querySelectorAll('img[data-t]').forEach(img=>{ const s=thumbCache.get(img.dataset.t); if(s) img.src=s; });
+}
+
+/* =========================================================
+ * CLEANERS
+ * ========================================================= */
+async function renderCl(){
+  const el=$('tab-cl'); loading(el);
+  let d; try{ d=await call('ad_cleaners',{}); }catch(e){ el.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; return; }
+  let h='';
+  if(d.error) h+='<div class="banner bad">'+esc(d.error)+'</div>';
+  if(!d.appUrlSet) h+='<div class="banner">Set the “Cleaner app address” in Settings before creating links.</div>';
+  h+='<p class="mute" style="margin:4px">Each cleaner gets a private link. On first open they create a 4-digit PIN, so the link alone can’t open the app on another phone. Turning a link off blocks that cleaner immediately.</p>';
+  h+='<div class="card">'+(d.list.length?d.list.map((c,i)=>'<div class="cl"><div class="tt"><b>'+esc(c.name)+'</b><small>'+
+      (c.hasLink?(c.active?'<span style="color:var(--ok)">● Link active</span>':'<span style="color:var(--bad)">● Link off</span>'):'No link yet')+
+      (c.lastSeen?' · last used '+esc(c.lastSeen.slice(0,16)):'')+(c.inSolarOps?'':' · not in SolarOps')+
+      ' · '+(c.homeSet?'<span style="color:var(--ok)">🏠 home set</span>':'<span style="color:var(--warn)">🏠 home not set</span>')+
+      ' · '+(c.vehicle?'🛵 has vehicle':'<span style="color:var(--warn)">no vehicle</span>')+
+      (c.hasLink?' · '+(c.pinLocked?'<span style="color:var(--bad)">🔒 PIN locked (wrong tries)</span>':c.pinSet?'🔒 PIN set · '+c.devices+' phone'+(c.devices===1?'':'s'):'<span style="color:var(--warn)">PIN not set yet</span>'):'')+'</small></div><div class="bt" data-i="'+i+'"></div></div>').join(''):'<div class="empty">No cleaners found in SolarOps schedule.</div>')+'</div>';
+  el.innerHTML=h;
+  d.list.forEach((c,i)=>{
+    const bt=el.querySelector('[data-i="'+i+'"]');
+    const add=(cls,label,fn)=>{ const b=document.createElement('button'); b.className='btn '+cls; b.innerHTML=label; b.onclick=fn; bt.appendChild(b); };
+    add('b-ghost','🏠 Home',()=>homeFlow(c));
+    add('b-ghost',c.vehicle?'🛵 Vehicle: Yes':'🛵 Vehicle: No',async()=>{ try{ await call('ad_setVehicle',{name:c.name,has:!c.vehicle}); toast(c.name+': '+(c.vehicle?'no vehicle':'has vehicle'),{type:'ok'}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
+    if(!c.hasLink){ add('b-sun','Create link',()=>linkFlow(c,false)); return; }
+    if(c.active){
+      add('b-wa',IC.wa+'Send',()=>linkFlow(c,false));
+      add('b-ghost',IC.copy,async()=>{ toast(await copyText(c.link)?'Link copied':'Copy failed',{type:'ok'}); });
+      if(c.pinSet||c.pinLocked) add(c.pinLocked?'b-sun':'b-ghost','🔑 Reset PIN',async()=>{ if(!await confirmBox('Reset '+c.name+'’s PIN?','They will be logged out on all phones and must create a new PIN next time they open the app.','Reset PIN',true)) return; try{ await call('ad_resetPin',{name:c.name}); toast('PIN reset – ask '+c.name+' to open the app and create a new PIN',{type:'ok',ms:5000}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
+      add('b-ghost','New link',async()=>{ if(await confirmBox('Make a new link for '+c.name+'?','The old link stops working immediately (use this if a phone is lost or the link was shared).','Make new link',true)) linkFlow(c,true); });
+      add('b-red','Turn off',async()=>{ if(!await confirmBox('Turn off '+c.name+'’s access?','',  'Turn off',true)) return; try{ await call('ad_cleanerActive',{name:c.name,active:false}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
+    } else {
+      add('b-sun','Turn on',async()=>{ try{ await call('ad_cleanerActive',{name:c.name,active:true}); renderCl(); }catch(e){ toast(e.message,{type:'bad'}); } });
+      add('b-ghost','New link',()=>linkFlow(c,true));
+    }
+  });
+}
+function homeFlow(c){
+  const m=modal('<h3>Home location – '+esc(c.name)+'</h3><p class="mute">In Google Maps, long-press on the cleaner’s home to drop a pin → <b>Share</b> → <b>Copy link</b>, and paste it here. You can also type <b>latitude, longitude</b> (e.g. 23.0225, 72.5714).</p>'+
+    '<input class="inp" id="hmIn" placeholder="https://maps.app.goo.gl/…" value="'+esc(c.home||'')+'"><div class="row"><button class="btn b-ghost" data-a="n">Cancel</button><button class="btn b-sun" data-a="y">Save</button></div>');
+  const inp=m.el.querySelector('#hmIn');
+  m.el.querySelector('[data-a=n]').onclick=()=>m.close();
+  m.el.querySelector('[data-a=y]').onclick=async(ev)=>{
+    const v=inp.value.trim(); if(!v) return inp.focus();
+    ev.target.disabled=true; ev.target.innerHTML='<span class="spin"></span>';
+    try{ const r=await call('ad_setHome',{name:c.name,link:v}); m.close(); toast('Home saved ('+r.lat.toFixed(4)+', '+r.lng.toFixed(4)+')',{type:'ok'}); renderCl(); }
+    catch(e){ toast(e.message,{type:'bad',ms:7000}); ev.target.disabled=false; ev.target.textContent='Save'; }
+  };
+}
+async function linkFlow(c, regenerate){
+  try{
+    const r=await call('ad_cleanerLink',{name:c.name,regenerate:!!regenerate,phone:c.phone||''});
+    const msg='Hi '+c.name+', this is your work app for '+(CFG&&CFG.businessName||'')+'.\nOpen it and create your own 4-digit PIN (keep it secret), then tap ⋮ / Share → “Add to Home screen”.\nUse it to see your sites and upload before/after photos.\n\n'+r.link+'\n\nDo not share this link with anyone.';
+    const ph=waPhone(c.phone);
+    const m=modal('<h3>Link for '+esc(c.name)+'</h3><p><code>'+esc(r.link)+'</code></p><div class="row"><button class="btn b-ghost" data-a="c">'+IC.copy+'Copy message</button>'+
+      '<a class="btn b-wa" target="_blank" rel="noopener" href="https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(msg)+'">'+IC.wa+(ph?'Send on WhatsApp':'Choose chat')+'</a></div>');
+    m.el.querySelector('[data-a=c]').onclick=async()=>{ toast(await copyText(msg)?'Message copied':'Copy failed',{type:'ok'}); };
+    renderCl();
+  }catch(e){ toast(e.message,{type:'bad'}); }
+}
+
+/* =========================================================
+ * MONEY
+ * ========================================================= */
+let MFROM=null, MTO=null;
+function renderMoney(){
+  const el=$('tab-money');
+  const t=(PING&&PING.today)||ymdLocal();
+  if(!MFROM){ MFROM=t.slice(0,8)+'01'; MTO=t; }
+  el.innerHTML='<div class="card pad"><div class="two"><div class="f"><label>From</label><input class="inp" type="date" id="mFrom" value="'+MFROM+'"></div><div class="f"><label>To</label><input class="inp" type="date" id="mTo" value="'+MTO+'"></div></div>'+
+    '<div class="toolbar"><button class="btn b-sun" id="mGo">Show</button><button class="btn b-ghost" id="mCopy">'+IC.copy+'Copy table</button></div></div><div id="mOut"></div>';
+  $('mGo').onclick=()=>{ MFROM=$('mFrom').value; MTO=$('mTo').value; loadMoney(); };
+  $('mCopy').onclick=async()=>{ if(!MROWS) return; /* visits table */ const tsv=['Date\tClient\tCleaner\tPanels\tAmount\tMode\tStatus\tNote'].concat(MROWS.map(r=>[r.date,r.customer,r.cleaner,r.notCleaned?'Not cleaned':r.panels,r.amount||'',r.payMode,r.status,String(r.note||'').replace(/\s+/g,' ')].join('\t'))).join('\n'); toast(await copyText(tsv)?'Copied – paste into Google Sheets/Excel':'Copy failed',{type:'ok'}); };
+  loadMoney();
+}
+let MROWS=null;
+async function loadMoney(){
+  const out=$('mOut'); loading(out);
+  let TRAVEL=[], kmErr='';
+  try{
+    const res=await Promise.all([call('ad_money',{from:MFROM,to:MTO}), call('ad_travel',{from:MFROM,to:MTO},{timeout:300000}).catch(e=>{ kmErr=e.message; return []; })]);
+    MROWS=res[0]; TRAVEL=res[1];
+  }catch(e){ out.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; return; }
+  const kmBy={}; let anyApprox=false;
+  const pkmBy={};
+  TRAVEL.forEach(x=>{ kmBy[x.cleaner]=(kmBy[x.cleaner]||0)+x.km; pkmBy[x.cleaner]=(pkmBy[x.cleaner]||0)+(x.pkm||0); if(x.approx) anyApprox=true; });
+  const by={};
+  MROWS.forEach(r=>{ const c=by[r.cleaner]||(by[r.cleaner]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}); c.visits++; c.panels+=Number(r.panels)||0; if(r.amount){ c[r.payMode||'Other']=(c[r.payMode||'Other']||0)+Number(r.amount); c.total+=Number(r.amount); } });
+  Object.keys(kmBy).forEach(n=>{ if(!by[n]) by[n]={visits:0,panels:0,Cash:0,UPI:0,Cheque:0,Other:0,total:0}; });
+  const names=Object.keys(by).sort();
+  let h=(kmErr?'<div class="banner bad">Km: '+esc(kmErr)+'</div>':'')+'<h2>By cleaner</h2><div class="card tblw"><table><tr><th>Cleaner</th><th class="n">Visits</th><th class="n">Panels</th><th class="n">Km (paid)</th><th class="n">Passenger km</th><th class="n">Cash</th><th class="n">UPI</th><th class="n">Cheque/Other</th><th class="n">Total</th></tr>'+
+    names.map(n=>{ const c=by[n]; return '<tr><td>'+esc(n)+'</td><td class="n">'+c.visits+'</td><td class="n">'+c.panels+'</td><td class="n">'+(kmBy[n]!==undefined?(Math.round(kmBy[n]*10)/10):'—')+'</td><td class="n mute">'+(pkmBy[n]?(Math.round(pkmBy[n]*10)/10):'—')+'</td><td class="n">'+fmtMoney(c.Cash)+'</td><td class="n">'+fmtMoney(c.UPI)+'</td><td class="n">'+fmtMoney(c.Cheque+c.Other)+'</td><td class="n"><b>'+fmtMoney(c.total)+'</b></td></tr>'; }).join('')+
+    (names.length?'':'<tr><td colspan="9" class="mute">No submitted visits in this period.</td></tr>')+'</table></div>';
+  if(TRAVEL.length){
+    h+='<h2>Travel by day</h2><div class="card tblw"><table><tr><th>Date</th><th>Cleaner</th><th>Trips</th><th class="n">Km</th></tr>'+
+      TRAVEL.map(x=>'<tr><td>'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td><td>'+esc(x.cleaner)+(x.homeMissing?' <span style="color:var(--warn)">(no home)</span>':'')+'</td><td class="mute">'+x.trips.map(t=>esc(t.label)+': '+(t.role==='rider'?'🛵 with '+esc(t.driver)+' – '+esc(t.stops.join(' → '))+' ('+t.pkm+' passenger)':(t.role==='driver'?'🛵 picked up '+esc(t.riders.join(', '))+' – ':'')+esc(t.stops.join(' → '))+' ('+t.km+')')).join('<br>')+'</td><td class="n"><b>'+x.km+'</b></td></tr>').join('')+'</table></div>'+
+      '<p class="mute" style="margin:6px 4px">Road distance by Google Maps: home → sites → home, with a separate round trip for Morning and Evening shifts. On shared vehicles the driver’s km includes picking up and dropping the rider; riders get passenger km only (not paid). Only sites the cleaner submitted are counted.'+(anyApprox?' ≈ = Google Maps was unavailable, straight-line estimate used.':'')+'</p>';
+  }
+  const withMoney=MROWS.filter(r=>r.amount);
+  h+='<h2>Money entries ('+withMoney.length+')</h2><div class="card tblw"><table><tr><th>Date</th><th>Client</th><th>Cleaner</th><th class="n">Amount</th><th>Mode</th><th>Note</th></tr>'+
+    withMoney.map(r=>'<tr><td>'+esc(r.date.slice(8)+'/'+r.date.slice(5,7))+'</td><td>'+esc(r.customer)+'</td><td>'+esc(r.cleaner)+'</td><td class="n">'+fmtMoney(r.amount)+'</td><td>'+esc(r.payMode)+'</td><td class="mute">'+esc(r.note)+'</td></tr>').join('')+
+    (withMoney.length?'':'<tr><td colspan="6" class="mute">No money collected by cleaners.</td></tr>')+'</table></div>';
+  h+='<p class="mute" style="margin:8px 4px">These are the cleaners’ own entries, kept separate from SolarOps. Nothing here changes SolarOps.</p>';
+  out.innerHTML=h;
+}
+
+/* =========================================================
+ * SETTINGS
+ * ========================================================= */
+let INSPECT=null;
+const FIELDS={ // [key, label, required, guesses in priority order]
+  sched:[['date','Visit date',true,[/date/,/day/]],['customer','Client / site name',true,[/customer|client/,/site|apartment|society/,/^name$/]],['cleaner','Cleaner(s) assigned',true,[/cleaner/,/staff|team|assign|worker/]],['time','Time / slot',false,[/time|slot/]],['shift','Shift (Morning / Evening / Full day)',false,[/shift/]],['note','Instructions / note',false,[/note|remark|instruction|comment/]],['status','Status',false,[/status/]]],
+  cust:[['name','Client name',true,[/customer|client/,/site|apartment|society/,/name/]],['panels','Panel count',false,[/panel/]],['address','Address',false,[/address/]],['area','Area / locality',false,[/area|locality|zone/,/city/]],['map','Google Maps link (needed for routes & km)',false,[/map|location|pin/,/link/]],['contact','Contact person',false,[/contact.*(person|name)/,/person/]],['phone','Contact phone (used for “Open chat”)',false,[/phone|mobile|whatsapp/,/contact.*no|number/]]],
+  clean:[['name','Cleaner name',true,[/cleaner/,/name/]],['phone','Cleaner phone',false,[/phone|mobile|whatsapp/,/number/]]]
+};
+async function renderSet(){
+  const el=$('tab-set');
+  const c=CFG||{};
+  const guessUrl=location.href.replace(/admin\.html.*$/,'cleaner.html').split('?')[0];
+  const st=PING&&PING.storage||{};
+  const pct=st.limit?Math.min(100,Math.round(st.used/st.limit*100)):0;
+  el.innerHTML=
+   '<div class="card pad"><h3>1. Connect SolarOps (read-only)</h3><p class="mute" style="margin-top:-4px">Share your SolarOps Google Sheet with <code>'+esc(PING&&PING.account||'the new account')+'</code> as <b>Viewer</b>. Then paste its link here.</p>'+
+   '<div class="f"><label>SolarOps sheet link</label><input class="inp" id="sUrl" value="'+esc(c.solarOpsId?('https://docs.google.com/spreadsheets/d/'+c.solarOpsId+'/edit'):'')+'" placeholder="https://docs.google.com/spreadsheets/d/…"></div>'+
+   '<div class="two"><div class="f"><label>Header row number <i>(row with column names)</i></label><input class="inp" id="sHr" type="number" min="1" max="20" value="'+(c.headerRow||1)+'"></div><div class="f"><label>&nbsp;</label><button class="btn b-dark wide" id="sLoad">Load tabs & columns</button></div></div>'+
+   '<div id="sMap"></div></div>'+
+   '<div class="card pad"><h3>2. Cleaner app</h3>'+
+   '<div class="f"><label>Cleaner app address <i>(your GitHub Pages link to cleaner.html)</i></label><input class="inp" id="sApp" value="'+esc(c.cleanerAppUrl||guessUrl)+'"></div>'+
+   '<div class="two"><div class="f"><label>Late uploads allowed for <i>(days)</i></label><input class="inp" id="sBack" type="number" min="0" max="7" value="'+(c.backDays!==undefined?c.backDays:2)+'"></div><div class="f"><label>Cleaners can see schedule ahead <i>(days)</i></label><input class="inp" id="sAhead" type="number" min="0" max="30" value="'+(c.aheadDays!==undefined?c.aheadDays:7)+'"></div></div>'+
+   '<div class="f"><label class="switch"><span>Show client contact & phone to cleaners</span><input type="checkbox" id="sContact" '+(c.showContact?'checked':'')+'></label></div></div>'+
+   '<div class="card pad"><h3>3. WhatsApp caption</h3><div class="f"><label>Business name</label><input class="inp" id="sBiz" value="'+esc(c.businessName||'')+'"></div>'+
+   '<div class="f"><label>Caption template <i>{customer} {date} {business}</i></label><textarea class="inp" id="sCap">'+esc(c.caption||'')+'</textarea></div></div>'+
+   '<button class="btn b-sun wide" id="sSave">Save settings & test</button><div id="sResult"></div>'+
+   '<div class="card pad" style="margin-top:16px"><h3>Storage (photos account)</h3><div>'+(st.limit?((st.used/1073741824).toFixed(2)+' GB of '+(st.limit/1073741824).toFixed(0)+' GB used ('+pct+'%)'):'—')+'</div><div class="meter"><i style="width:'+pct+'%"></i></div>'+(pct>=80?'<div class="banner bad">Storage above 80%. Buy Google One 100 GB for the photos account, or move old months out of Drive.</div>':'')+'</div>'+
+   '<div class="card pad"><h3>Phone check</h3><p class="mute">Tests if this phone can attach photos to WhatsApp from this app.</p><button class="btn b-ghost" id="sTest">'+IC.wa+'Test sharing</button></div>'+
+   '<div class="card pad"><h3>Admin</h3><p class="mute">Version '+esc(PING&&PING.version||'')+' · photos account '+esc(PING&&PING.account||'')+'</p><button class="btn b-red" id="sOut">Log out on this phone</button></div>';
+  $('sLoad').onclick=()=>inspect(true);
+  $('sSave').onclick=saveSettings;
+  $('sOut').onclick=async()=>{ if(await confirmBox('Log out?','You will need the admin key again.','Log out',true)){ localStorage.removeItem('sa_key'); location.reload(); } };
+  $('sTest').onclick=testShare;
+  if(c.solarOpsId) inspect(false);
+}
+async function inspect(userClick){
+  const box=$('sMap'); loading(box,'Reading SolarOps…');
+  try{ INSPECT=await call('ad_inspect',{url:$('sUrl').value,headerRow:$('sHr').value}); }
+  catch(e){ box.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; INSPECT=null; return; }
+  const c=CFG||{};
+  const tabSel=(id,cur,optional)=>'<select class="inp" id="'+id+'">'+(optional?'<option value="">— not used —</option>':'<option value="">— choose tab —</option>')+INSPECT.tabs.map(t=>'<option'+(t.name===cur?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select>';
+  box.innerHTML='<div class="banner ok">Connected: '+esc(INSPECT.name)+' ('+INSPECT.tabs.length+' tabs)</div>'+
+    '<h3 style="margin-top:14px">Schedule tab <i class="mute">(required)</i></h3><div class="f">'+tabSel('tSched',c.schedTab,false)+'</div><div id="fSched" class="two"></div>'+
+    '<div class="f"><label>Skip rows whose status contains <i>(comma separated)</i></label><input class="inp" id="sSkip" value="'+esc(c.skipStatuses===undefined?'cancel':c.skipStatuses)+'"></div>'+
+    '<h3 style="margin-top:14px">Customer master tab <i class="mute">(recommended – usual panels, address, map, phone)</i></h3><div class="f">'+tabSel('tCust',c.custTab,true)+'</div><div id="fCust" class="two"></div>'+
+    '<h3 style="margin-top:14px">Cleaners tab <i class="mute">(optional – for cleaner phone numbers)</i></h3><div class="f">'+tabSel('tClean',c.cleanTab,true)+'</div><div id="fClean" class="two"></div>';
+  const wire=(selId,boxId,group)=>{ const s=$(selId); const draw=()=>drawFields(boxId,group,s.value); s.onchange=draw; draw(); };
+  wire('tSched','fSched','sched'); wire('tCust','fCust','cust'); wire('tClean','fClean','clean');
+  if(userClick) toast('Loaded. Now match the columns.',{type:'ok'});
+}
+function drawFields(boxId, group, tab){
+  const box=$(boxId);
+  if(!tab){ box.innerHTML=''; return; }
+  const t=INSPECT.tabs.find(x=>x.name===tab); const heads=t?t.headers:[];
+  const cur=(CFG&&CFG.schedTab!==undefined)?(group==='sched'?(CFG.schedTab===tab?CFG.sched:{}):group==='cust'?(CFG.custTab===tab?CFG.cust:{}):(CFG.cleanTab===tab?CFG.clean:{})):{};
+  const used=new Set();
+  // keep saved choices first so guesses don't steal them
+  FIELDS[group].forEach(([k])=>{ const v=cur&&cur[k]; if(v && heads.indexOf(v)>=0) used.add(v); });
+  box.innerHTML=FIELDS[group].map(([k,label,req,rxs])=>{
+    let v=cur&&cur[k]||'';
+    if(v && heads.indexOf(v)<0) v='';
+    if(!v){ for(const rx of rxs){ const g=heads.find(h=>rx.test(h.toLowerCase()) && !used.has(h)); if(g){ v=g; break; } } }
+    if(v) used.add(v);
+    return '<div class="f"><label>'+esc(label)+(req?' *':' <i>(optional)</i>')+'</label><select class="inp" data-g="'+group+'" data-k="'+k+'"><option value="">'+(req?'— choose column —':'— not used —')+'</option>'+heads.map(h=>'<option'+(h===v?' selected':'')+'>'+esc(h)+'</option>').join('')+'</select></div>';
+  }).join('')+(heads.length?'':'<div class="banner bad">No column names found in row '+esc($('sHr').value)+' of this tab.</div>');
+}
+async function saveSettings(){
+  const res=$('sResult');
+  const cfg=Object.assign({},CFG||{});
+  if(INSPECT){
+    cfg.solarOpsId=INSPECT.id; cfg.headerRow=parseInt($('sHr').value,10)||1;
+    cfg.schedTab=$('tSched').value; cfg.custTab=$('tCust').value; cfg.cleanTab=$('tClean').value;
+    cfg.skipStatuses=$('sSkip').value;
+    ['sched','cust','clean'].forEach(g=>{ cfg[g]={}; FIELDS[g].forEach(([k])=>cfg[g][k]=''); document.querySelectorAll('select[data-g="'+g+'"]').forEach(s=>cfg[g][s.dataset.k]=s.value); });
+    if(!cfg.schedTab) return toast('Choose the Schedule tab',{type:'bad'});
+    const miss=FIELDS.sched.filter(f=>f[2]&&!cfg.sched[f[0]]).map(f=>f[1]);
+    if(miss.length) return toast('Choose column for: '+miss.join(', '),{type:'bad'});
+    if(cfg.custTab && !cfg.cust.name) return toast('Choose the Client name column in the customer tab',{type:'bad'});
+    if(cfg.cleanTab && !cfg.clean.name) return toast('Choose the Cleaner name column in the cleaners tab',{type:'bad'});
+  } else if(!cfg.solarOpsId){ return toast('Load SolarOps first',{type:'bad'}); }
+  cfg.cleanerAppUrl=$('sApp').value.trim();
+  if(cfg.cleanerAppUrl && !/^https:\/\/.+\/cleaner\.html$/i.test(cfg.cleanerAppUrl)) return toast('Cleaner app address must start with https:// and end with /cleaner.html',{type:'bad',ms:5000});
+  cfg.backDays=parseInt($('sBack').value,10); cfg.aheadDays=parseInt($('sAhead').value,10);
+  cfg.showContact=$('sContact').checked; cfg.businessName=$('sBiz').value.trim(); cfg.caption=$('sCap').value;
+  $('sSave').disabled=true; loading(res,'Saving & testing…');
+  try{
+    CFG=await call('ad_setConfig',{config:cfg}); if(PING) PING.config=CFG;
+    const t=await call('ad_testSchedule',{});
+    res.innerHTML='<div class="banner ok">Saved ✓ Found <b>'+t.count+'</b> visits in the last/next 7 days.<br>Cleaners seen: '+esc(t.cleaners.join(', ')||'none')+'</div>'+
+      (t.sample.length?'<div class="card tblw"><table><tr><th>Date</th><th>Client</th><th>Cleaner(s)</th><th>Time</th><th>Panels</th></tr>'+t.sample.map(s=>'<tr><td>'+esc(s.date)+'</td><td>'+esc(s.customer)+'</td><td>'+esc(s.cleaners.join(', '))+'</td><td>'+esc(s.time)+'</td><td>'+esc(s.panels)+'</td></tr>').join('')+'</table></div>':'<div class="banner">No visits found around today. Check the date column and that the schedule has entries.</div>');
+    CUSTOMERS=null;
+  }catch(e){ res.innerHTML='<div class="banner bad">'+esc(e.message)+'</div>'; }
+  finally{ $('sSave').disabled=false; }
+}
+async function testShare(){
+  const c=document.createElement('canvas'); c.width=400; c.height=220; const x=c.getContext('2d');
+  x.fillStyle='#F5A623'; x.fillRect(0,0,400,220); x.fillStyle='#0F2A44'; x.font='bold 26px system-ui'; x.fillText('Share test ✓',110,120);
+  c.toBlob(async b=>{
+    const f=new File([b],'share-test.jpg',{type:'image/jpeg'});
+    if(!(navigator.canShare && navigator.canShare({files:[f]}))) return toast('This browser cannot attach photos. Use Chrome on Android or Safari on iPhone.',{type:'bad',ms:6000});
+    try{ await navigator.share({files:[f],text:'Share test'}); toast('Sharing works on this phone ✓',{type:'ok'}); }
+    catch(e){ if(e.name!=='AbortError') toast('Blocked: '+e.message,{type:'bad',ms:6000}); else toast('Share menu opened ✓ (sharing works)',{type:'ok'}); }
+  },'image/jpeg',0.8);
+}
+
+start();
+})();
+</script>
+</body>
+</html>
