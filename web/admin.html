@@ -440,7 +440,7 @@ async function drawGroup(g, body){
     body.querySelectorAll('.ph').forEach(el=>el.classList.toggle('sel',sel.has(el.dataset.p)));
     const c=body.querySelector('[id^=sc-]'); if(c) c.textContent=sel.size+' of '+photos.length+' selected';
     const st=body.querySelector('.shareTxt');
-    if(st){ const pr=PREP.get(k); st.textContent= pr&&pr.ready ? 'Share '+pr.files.length+' photos on WhatsApp' : (sel.size?'Prepare '+sel.size+' photos to share':'Select photos'); body.querySelector('.share').classList.toggle('pulse',!!(pr&&pr.ready)); body.querySelector('.share').disabled=!sel.size; }
+    if(st){ const pr=PREP.get(k), stp=shareStep(pr); st.textContent= stp ? stp.label : (sel.size?'Prepare '+sel.size+' photo'+(sel.size>1?'s':'')+' to share':'Select photos'); body.querySelector('.share').classList.toggle('pulse',!!stp); body.querySelector('.share').disabled=!sel.size && !stp; }
   };
   const invalidate=()=>{ PREP.delete(k); upd(); };
   body.querySelectorAll('[data-ck]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=b.dataset.ck; sel.has(id)?sel.delete(id):sel.add(id); invalidate(); });
@@ -459,27 +459,58 @@ async function drawGroup(g, body){
 function cssId(s){ return s.replace(/[^a-z0-9]/gi,'_'); }
 function safeFile(s){ return String(s).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'site'; }
 
+/* WhatsApp sharing
+   - Photos are shared WITHOUT text: WhatsApp (some versions / Windows app) copies a shared
+     text onto every photo. The caption is sent once, as its own step, so it never repeats.
+   - Chrome accepts only up to 10 files per share; bigger sets go in parts of up to 10.
+   - Every share must run straight from a tap (browser rule), so each part is its own tap. */
+const SHARE_MAX=10;
+function shareStep(pr){
+  if(!pr||!pr.ready) return null;
+  if(pr.next<pr.batches.length){
+    const b=pr.batches[pr.next], from=pr.batches.slice(0,pr.next).reduce((a,x)=>a+x.length,0)+1, to=from+b.length-1;
+    return {kind:'photos', label: pr.batches.length>1 ? 'Share photos '+from+'–'+to+' of '+pr.files.length+' on WhatsApp' : 'Share '+pr.files.length+' photo'+(pr.files.length>1?'s':'')+' on WhatsApp'};
+  }
+  if(!pr.captionSent) return {kind:'caption', label:'Last step: send caption on WhatsApp'};
+  return null;
+}
+function makeBatches(files,size){ const out=[]; for(let i=0;i<files.length;i+=size) out.push(files.slice(i,i+size)); return out; }
 async function shareGroup(g, photos, sel, cap, upd, btn){
   const k=gkey(g); const pr=PREP.get(k);
-  if(pr && pr.ready){
-    // must run straight from the tap (browser rule) — no awaits before share()
-    const caption=cap.value;
-    copyText(caption);
-    if(navigator.canShare && navigator.canShare({files:pr.files})){
-      try{
-        await navigator.share({files:pr.files, text:caption});
-        PREP.delete(k);
-        await markGroup(g,true,true);
-      }catch(e){
-        if(e.name==='AbortError') return; // user closed the share menu
-        if(e.name==='NotAllowedError'){ PREP.delete(k); upd(); return toast('Tap “Share” again',{type:'bad'}); }
-        toast(e.message,{type:'bad'});
+  const step=shareStep(pr);
+  if(step){
+    // runs straight from the tap: no waiting before share()
+    if(step.kind==='photos'){
+      const batch=pr.batches[pr.next];
+      if(!(navigator.canShare && navigator.canShare({files:batch}))){
+        batch.forEach((f,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); },i*350));
+        pr.next++; upd();
+        return toast('This browser cannot share files – photos downloaded instead.',{ms:6000});
       }
-    } else {
-      // Fallback (desktop / old phones): download the photos, caption is copied
-      pr.files.forEach((f,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); },i*350));
-      toast('This browser cannot share files. Photos downloaded, caption copied.',{ms:6000});
+      try{
+        await navigator.share({files:batch});
+        pr.next++;
+        if(pr.next>=pr.batches.length) toast('Photos shared ✓ – now tap “Send caption” and choose the same chat',{type:'ok',ms:6000});
+        upd();
+      }catch(e){
+        if(e.name==='AbortError') return;          // share menu closed – nothing sent, tap again
+        if(e.name==='NotAllowedError' && batch.length>3){
+          // this phone/PC allows fewer files at once: split the rest smaller and continue
+          const done=pr.batches.slice(0,pr.next).flat(), rest=pr.batches.slice(pr.next).flat();
+          pr.batches=makeBatches(done,SHARE_MAX).concat(makeBatches(rest,Math.max(3,Math.floor(batch.length/2))));
+          pr.next=makeBatches(done,SHARE_MAX).length; upd();
+          return toast('Too many photos for one share on this device – split into smaller parts. Tap Share again.',{ms:6000});
+        }
+        toast(e.name==='NotAllowedError'?'Sharing was blocked – tap the button again.':e.message,{type:'bad'});
+      }
+      return;
     }
+    // caption: text only, once
+    const caption=cap.value;
+    try{ await navigator.share({text:caption}); }
+    catch(e){ if(e.name==='AbortError') return; copyText(caption); toast('Caption copied – paste it in the chat',{ms:6000}); }
+    pr.captionSent=true; PREP.delete(k);
+    await markGroup(g,true,true);
     return;
   }
   // step 1: prepare files
@@ -500,7 +531,7 @@ async function shareGroup(g, photos, sel, cap, upd, btn){
     }
     if(!files.length) throw new Error('Could not load photos');
     if(files.length<chosen.length) toast((chosen.length-files.length)+' photo(s) could not be loaded',{type:'bad'});
-    PREP.set(k,{ready:true, files, caption:cap.value});
+    PREP.set(k,{ready:true, files, batches:makeBatches(files,SHARE_MAX), next:0, captionSent:false});
   }catch(e){ toast(e.message,{type:'bad'}); }
   finally{ btn.disabled=false; upd(); }
 }
